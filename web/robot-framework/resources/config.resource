@@ -17,6 +17,14 @@ Open The Internet
     [Arguments]    ${path}=/
     ${options}=    Evaluate    selenium.webdriver.ChromeOptions() if '${BROWSER}' == 'chrome' else selenium.webdriver.FirefoxOptions()    modules=selenium.webdriver
     Call Method    ${options}    add_argument    --headless\=new
+    # Chrome's password manager checks typed credentials against breach lists when it has
+    # internet access (as on CI runners) and opens a dialog over the page. Not part of the test.
+    IF    '${BROWSER}' == 'chrome'
+        ${prefs}=    Create Dictionary    credentials_enable_service=${False}
+        ...    profile.password_manager_enabled=${False}    profile.password_manager_leak_detection=${False}
+        Call Method    ${options}    add_experimental_option    prefs    ${prefs}
+        Call Method    ${options}    add_argument    --disable-features\=PasswordLeakDetection,PasswordManagerOnboarding
+    END
     IF    '${REMOTE_URL}' == 'None'
         Open Browser    ${BASE_URL}${path}    ${BROWSER}    options=${options}
     ELSE
