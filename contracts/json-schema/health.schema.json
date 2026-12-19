@@ -1,0 +1,29 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "Health",
+  "description": "Generated from apps/shop-api/openapi.yaml (#/components/schemas/Health). Do not edit.",
+  "type": "object",
+  "required": [
+    "status",
+    "checks"
+  ],
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "up",
+        "degraded"
+      ]
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "enum": [
+          "up",
+          "down"
+        ]
+      }
+    }
+  }
+}

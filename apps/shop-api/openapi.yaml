@@ -62,13 +62,7 @@ paths:
           description: Product list
           content:
             application/json:
-              schema:
-                type: object
-                required: [items]
-                properties:
-                  items:
-                    type: array
-                    items: { $ref: '#/components/schemas/Product' }
+              schema: { $ref: '#/components/schemas/ProductList' }
   /products/{id}:
     get:
       operationId: getProduct
@@ -167,6 +161,14 @@ components:
         category: { type: string, enum: [outdoor, electronics] }
         priceCents: { type: integer, minimum: 1 }
         stock: { type: integer, minimum: 0 }
+    ProductList:
+      type: object
+      required: [items]
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/Product' }
     OrderRequest:
       type: object
       required: [items, payment]

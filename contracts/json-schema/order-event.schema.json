@@ -1,0 +1,32 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "OrderEvent",
+  "description": "Generated from apps/shop-api/openapi.yaml (#/components/schemas/OrderEvent). Do not edit.",
+  "type": "object",
+  "required": [
+    "orderId",
+    "type",
+    "occurredAt",
+    "payload"
+  ],
+  "properties": {
+    "orderId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "ORDER_CONFIRMED",
+        "CUSTOMER_NOTIFIED"
+      ]
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "payload": {
+      "type": "object"
+    }
+  }
+}
