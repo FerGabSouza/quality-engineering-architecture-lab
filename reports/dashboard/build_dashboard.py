@@ -101,7 +101,7 @@ def stacked_bar(passed: int, failed: int, skipped: int, width: int = 220) -> str
 
 def line_chart(points: list[tuple[str, float]], label: str, unit: str, y_max: float | None = None) -> str:
     if len(points) < 2:
-        value = f"{points[0][1]:.1f}{unit}" if points else "–"
+        value = (f"{points[0][1]:g}{unit}" if points[0][1] == int(points[0][1]) else f"{points[0][1]:.1f}{unit}") if points else "–"
         return f'<p class="muted">{esc(label)}: {value}. A trend appears after two or more recorded runs.</p>'
     w, h, pad_l, pad_b, pad_t = 560, 180, 44, 24, 10
     top = y_max if y_max is not None else max(v for _, v in points) * 1.15 or 1

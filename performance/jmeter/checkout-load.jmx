@@ -8,7 +8,7 @@
         <collectionProp name="Arguments.arguments">
           <elementProp name="password" elementType="Argument">
             <stringProp name="Argument.name">password</stringProp>
-            <stringProp name="Argument.value">${__env(LAB_USER_PASSWORD,lab-password)}</stringProp>
+            <stringProp name="Argument.value">${__P(password,lab-password)}</stringProp>
           </elementProp>
         </collectionProp>
       </elementProp>

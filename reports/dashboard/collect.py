@@ -113,16 +113,17 @@ def collect_suites(raw: Path) -> list[SuiteResult]:
     results = []
     for key, (framework, layer) in SUITES.items():
         folder = raw / key
+        if not folder.is_dir():
+            continue  # suite not executed in this run: leave it out rather than show zeros
         result = SuiteResult(key, framework, layer)
-        if folder.is_dir():
-            files = _junit_files(folder)
-            # Karate writes one XML per feature plus none aggregated; surefire writes TEST-*.xml.
-            if key == "karate":
-                files = [f for f in files if "karate-reports" in f.parts]
-            elif key in {"rest-assured"} or key.startswith("selenium"):
-                files = [f for f in files if f.name.startswith("TEST-")]
-            for path in files:
-                _read_junit(result, path)
+        files = _junit_files(folder)
+        # Karate writes one XML per feature plus none aggregated; surefire writes TEST-*.xml.
+        if key == "karate":
+            files = [f for f in files if "karate-reports" in f.parts]
+        elif key in {"rest-assured"} or key.startswith("selenium"):
+            files = [f for f in files if f.name.startswith("TEST-")]
+        for path in files:
+            _read_junit(result, path)
         results.append(result)
     return results
 
