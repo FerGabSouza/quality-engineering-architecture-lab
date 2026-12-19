@@ -1,0 +1,16 @@
+{
+  "priority": 10,
+  "request": { "method": "POST", "urlPath": "/v1/charges" },
+  "response": {
+    "status": 201,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "id": "pay_{{randomValue length=16 type='ALPHANUMERIC'}}",
+      "status": "approved",
+      "amount": "{{jsonPath request.body '$.amount'}}",
+      "reference": "{{jsonPath request.body '$.reference'}}"
+    },
+    "delayDistribution": { "type": "uniform", "lower": 20, "upper": 60 },
+    "transformers": ["response-template"]
+  }
+}

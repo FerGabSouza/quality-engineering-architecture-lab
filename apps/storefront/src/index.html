@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lab Shop</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="main.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <h1>Lab Shop</h1>
+      <p id="session" class="session" hidden>
+        Signed in as <strong id="session-user"></strong>
+        <button type="button" id="logout" class="link">Sign out</button>
+      </p>
+    </header>
+    <main>
+      <section id="login-view" aria-labelledby="login-title">
+        <h2 id="login-title">Sign in</h2>
+        <form id="login-form" novalidate>
+          <label for="username">Username</label>
+          <input id="username" name="username" autocomplete="username" required />
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required />
+          <button type="submit" data-test="login-button">Sign in</button>
+          <p id="login-error" class="error" role="alert"></p>
+        </form>
+      </section>
+
+      <section id="shop-view" hidden aria-labelledby="catalog-title">
+        <div class="catalog-header">
+          <h2 id="catalog-title">Products</h2>
+          <label for="category-filter">Category</label>
+          <select id="category-filter">
+            <option value="">All</option>
+            <option value="outdoor">Outdoor</option>
+            <option value="electronics">Electronics</option>
+          </select>
+        </div>
+        <ul id="product-list" class="product-list" aria-live="polite"></ul>
+
+        <aside aria-labelledby="cart-title" class="cart">
+          <h2 id="cart-title">Cart <span id="cart-count" class="badge" data-test="cart-count">0</span></h2>
+          <ul id="cart-lines"></ul>
+          <p>Subtotal: <strong id="cart-subtotal" data-test="cart-subtotal">R$ 0,00</strong></p>
+          <form id="checkout-form" novalidate>
+            <label for="card-number">Card number</label>
+            <input id="card-number" name="cardNumber" inputmode="numeric" autocomplete="cc-number" required />
+            <button type="submit" data-test="checkout-button">Place order</button>
+          </form>
+          <p id="checkout-error" class="error" role="alert"></p>
+        </aside>
+      </section>
+
+      <section id="confirmation-view" hidden aria-labelledby="confirmation-title">
+        <h2 id="confirmation-title">Order confirmed</h2>
+        <dl class="summary">
+          <dt>Order</dt>
+          <dd id="order-id" data-test="order-id"></dd>
+          <dt>Shipping</dt>
+          <dd id="order-shipping"></dd>
+          <dt>Total</dt>
+          <dd id="order-total" data-test="order-total"></dd>
+        </dl>
+        <button type="button" id="continue-shopping">Continue shopping</button>
+      </section>
+    </main>
+  </body>
+</html>

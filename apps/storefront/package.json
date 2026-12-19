@@ -1,0 +1,17 @@
+{
+  "name": "@lab/storefront",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Dependency-free storefront served by shop-api. Exercised by Playwright, Selenium and component tests.",
+  "scripts": {
+    "test": "vitest run",
+    "test:ci": "vitest run --reporter=default --reporter=junit --outputFile.junit=../../reports/raw/storefront-component/junit.xml"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "10.4.2",
+    "jsdom": "26.1.0",
+    "msw": "2.12.14",
+    "vitest": "3.2.7"
+  }
+}

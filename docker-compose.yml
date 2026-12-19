@@ -1,0 +1,108 @@
+# Controlled local environment. Profiles keep the default stack small:
+#   docker compose up -d                          -> system under test only
+#   docker compose --profile demo-apps up -d      -> + local copies of public demo apps
+#   docker compose --profile grid up -d           -> + Selenium standalone Chrome/Firefox
+name: qe-lab
+
+x-healthcheck: &default-healthcheck
+  interval: 5s
+  timeout: 3s
+  retries: 20
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: lab
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lab}
+      POSTGRES_DB: shop
+    ports: ['5432:5432']
+    healthcheck:
+      <<: *default-healthcheck
+      test: ['CMD-SHELL', 'pg_isready -U lab -d shop']
+
+  mongo:
+    image: mongo:8.0
+    ports: ['27017:27017']
+    healthcheck:
+      <<: *default-healthcheck
+      test: ['CMD', 'mongosh', '--quiet', '--eval', 'db.adminCommand("ping").ok']
+
+  rabbitmq:
+    image: rabbitmq:4.1-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: lab
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-lab}
+    ports: ['5672:5672', '15672:15672']
+    healthcheck:
+      <<: *default-healthcheck
+      test: ['CMD', 'rabbitmq-diagnostics', '-q', 'ping']
+
+  payment-gateway:
+    image: wiremock/wiremock:3.13.1
+    command: ['--global-response-templating', '--disable-banner', '--async-response-enabled=true']
+    volumes:
+      - ./infrastructure/wiremock:/home/wiremock:ro
+    ports: ['8089:8080']
+    healthcheck:
+      <<: *default-healthcheck
+      test: ['CMD-SHELL', 'curl -fs http://localhost:8080/__admin/health || exit 1']
+
+  shop-api:
+    build:
+      context: .
+      dockerfile: apps/shop-api/Dockerfile
+    image: qe-lab/shop-api:local
+    environment: &shop-env
+      DATABASE_URL: postgres://lab:${POSTGRES_PASSWORD:-lab}@postgres:5432/shop
+      MONGO_URL: mongodb://mongo:27017
+      RABBITMQ_URL: amqp://lab:${RABBITMQ_DEFAULT_PASS:-lab}@rabbitmq:5672
+      PAYMENT_GATEWAY_URL: http://payment-gateway:8080
+      PAYMENT_TIMEOUT_MS: '2000'
+      TOKEN_SECRET: ${TOKEN_SECRET:-local-only-token-secret-change-me}
+      LAB_USER_PASSWORD: ${LAB_USER_PASSWORD:-lab-password}
+      ENABLE_TEST_ENDPOINTS: 'true'
+      LOG_LEVEL: ${LOG_LEVEL:-warn}
+    ports: ['3000:3000']
+    depends_on:
+      postgres: { condition: service_healthy }
+      mongo: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      payment-gateway: { condition: service_healthy }
+
+  shop-worker:
+    image: qe-lab/shop-api:local
+    command: ['node', 'dist/worker.js']
+    environment: *shop-env
+    healthcheck:
+      disable: true
+    depends_on:
+      shop-api: { condition: service_healthy }
+
+  restful-booker:
+    image: mwinteringham/restfulbooker@sha256:a87ae093264caf64cad2557256921cbdb1fec466d6356b5e140e3f060b904f04
+    profiles: [demo-apps]
+    ports: ['3001:3001']
+
+  the-internet:
+    image: gprestes/the-internet@sha256:0c5f3d11d45264ff6363ed48b769d8a67c9fb2eea39cc0e07ead4f639cdacff1
+    profiles: [demo-apps]
+    ports: ['7080:5000']
+
+  selenium-chrome:
+    image: selenium/standalone-chrome:4.55.0
+    profiles: [grid]
+    shm_size: 2gb
+    ports: ['4444:4444']
+    environment:
+      SE_NODE_MAX_SESSIONS: '4'
+      SE_NODE_OVERRIDE_MAX_SESSIONS: 'true'
+
+  selenium-firefox:
+    image: selenium/standalone-firefox:4.55.0
+    profiles: [grid]
+    shm_size: 2gb
+    ports: ['4445:4444']
+    environment:
+      SE_NODE_MAX_SESSIONS: '4'
+      SE_NODE_OVERRIDE_MAX_SESSIONS: 'true'

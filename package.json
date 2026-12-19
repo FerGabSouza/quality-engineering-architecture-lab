@@ -1,0 +1,30 @@
+{
+  "name": "quality-engineering-architecture-lab",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Monorepo of test architectures, strategies and tooling exercised against a controlled local system under test.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "apps/shop-api",
+    "apps/storefront",
+    "web/playwright",
+    "api/playwright-api",
+    "contracts"
+  ],
+  "scripts": {
+    "lint": "eslint . && prettier --check .",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "eslint": "9.39.5",
+    "globals": "16.5.0",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.76.0"
+  }
+}
