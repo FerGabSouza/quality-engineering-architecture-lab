@@ -1,0 +1,29 @@
+name: Playwright API
+
+# API tests with Playwright's request context: concurrency, timeouts and request ids.
+on:
+  workflow_call:
+    inputs:
+      smoke:
+        type: boolean
+        default: false
+  workflow_dispatch:
+    inputs:
+      smoke:
+        description: Run only the tests tagged smoke
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  playwright-api:
+    uses: ./.github/workflows/_suite.yml
+    secrets: inherit
+    with:
+      name: playwright-api
+      node: true
+      stack: true
+      html-reports: reports/raw/playwright-api/html
+      run: npx playwright test -c api/playwright-api ${{ inputs.smoke && '--grep @smoke' || '' }}

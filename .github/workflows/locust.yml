@@ -1,0 +1,20 @@
+name: Locust
+
+# Locust step load with a quality gate on failure ratio and p95.
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  locust:
+    uses: ./.github/workflows/_suite.yml
+    secrets: inherit
+    with:
+      name: locust
+      stack: true
+      timeout-minutes: 30
+      html-reports: reports/raw/locust/locust-report.html
+      run: performance/locust/run.sh

@@ -34,6 +34,7 @@ def queue_info(name: str) -> dict:
     return response.json()
 
 
+@pytest.mark.smoke
 def test_order_flows_from_api_to_mongo_through_the_broker(shop, mongo):
     order_id = shop.place_order().json()["id"]
 

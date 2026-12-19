@@ -1,0 +1,42 @@
+name: Selenium
+
+# Selenium Grid + Cucumber (Screenplay) on Chrome and Firefox.
+on:
+  workflow_call:
+    inputs:
+      smoke:
+        type: boolean
+        default: false
+  workflow_dispatch:
+    inputs:
+      smoke:
+        description: Run only the tests tagged smoke
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  selenium:
+    name: Selenium (${{ matrix.browser }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browser: chrome
+            port: 4444
+          - browser: firefox
+            port: 4445
+    uses: ./.github/workflows/_suite.yml
+    secrets: inherit
+    with:
+      name: selenium-${{ matrix.browser }}
+      java: true
+      stack: true
+      stack-profiles: grid
+      html-reports: web/selenium/target/cucumber/report.html
+      run: |
+        SELENIUM_REMOTE_URL=http://localhost:${{ matrix.port }} APP_BASE_URL=http://shop-api:3000 \
+          mvn -B -pl web/selenium test -Dbrowser=${{ matrix.browser }} ${{ inputs.smoke && '-Dcucumber.filter.tags=@smoke' || '' }}
+        mkdir -p reports/raw && cp -r web/selenium/target reports/raw/selenium-${{ matrix.browser }}

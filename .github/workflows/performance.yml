@@ -27,31 +27,18 @@ permissions:
 
 jobs:
   k6:
-    name: k6 ${{ inputs.profile || 'load' }}
-    uses: ./.github/workflows/_suite.yml
+    uses: ./.github/workflows/k6.yml
+    secrets: inherit
     with:
-      name: k6-${{ inputs.profile || 'load' }}
-      stack: true
-      timeout-minutes: 60
-      run: SOAK_DURATION=${{ inputs.soak-duration || '30m' }} performance/k6/run.sh ${{ inputs.profile || 'load' }}
+      profile: ${{ inputs.profile || 'load' }}
+      soak-duration: ${{ inputs.soak-duration || '30m' }}
 
   jmeter:
-    name: JMeter checkout load
     if: github.event_name == 'schedule' || inputs.include-jmeter
-    uses: ./.github/workflows/_suite.yml
-    with:
-      name: jmeter
-      java: true
-      stack: true
-      run: |
-        curl -fsSL https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-5.6.3.tgz | tar -xz -C "$RUNNER_TEMP"
-        JMETER_HOME="$RUNNER_TEMP/apache-jmeter-5.6.3" performance/jmeter/run.sh
+    uses: ./.github/workflows/jmeter.yml
+    secrets: inherit
 
   locust:
-    name: Locust step load
     if: github.event_name == 'schedule' || inputs.include-locust
-    uses: ./.github/workflows/_suite.yml
-    with:
-      name: locust
-      stack: true
-      run: performance/locust/run.sh
+    uses: ./.github/workflows/locust.yml
+    secrets: inherit

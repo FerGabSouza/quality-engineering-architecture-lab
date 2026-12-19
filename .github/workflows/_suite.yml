@@ -1,5 +1,7 @@
 # Reusable job for any suite: sets up the toolchain, optionally starts the stack,
-# runs one command and publishes its raw results for the quality dashboard.
+# runs one command and publishes two artifacts:
+#   results-<name>  raw machine-readable output, consumed by the quality dashboard
+#   report-<name>   human-readable HTML (native report + single-file Allure) to download
 name: suite
 
 on:
@@ -34,6 +36,10 @@ on:
         description: Paths uploaded as the results artifact
         type: string
         default: reports/raw
+      html-reports:
+        description: Space-separated paths of native HTML reports copied into the report artifact
+        type: string
+        default: ''
       timeout-minutes:
         type: number
         default: 20
@@ -48,7 +54,11 @@ jobs:
     timeout-minutes: ${{ inputs.timeout-minutes }}
     env:
       CI: 'true'
+      # Repository secrets when configured; otherwise the local-only defaults of docker-compose.yml.
       LAB_USER_PASSWORD: ${{ secrets.LAB_USER_PASSWORD || 'lab-password' }}
+      TOKEN_SECRET: ${{ secrets.TOKEN_SECRET || 'local-only-token-secret-change-me' }}
+      POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD || 'lab' }}
+      RABBITMQ_DEFAULT_PASS: ${{ secrets.RABBITMQ_DEFAULT_PASS || 'lab' }}
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-toolchain
@@ -66,6 +76,22 @@ jobs:
       - name: Collect service logs on failure
         if: failure() && inputs.stack
         run: docker compose logs --no-color > reports/raw/compose-${{ inputs.name }}.log 2>&1 || true
+      - name: Build downloadable HTML report
+        if: always()
+        env:
+          NAME: ${{ inputs.name }}
+          HTML_REPORTS: ${{ inputs.html-reports }}
+        run: |
+          out="reports/html/$NAME"
+          mkdir -p "$out"
+          for path in $HTML_REPORTS; do
+            if [ -e "$path" ]; then cp -r "$path" "$out/"; fi
+          done
+          mapfile -t allure < <(find reports/raw -type d -name allure-results -not -empty)
+          if [ "${#allure[@]}" -gt 0 ]; then
+            npx -y allure-commandline@2.34.1 generate --single-file "${allure[@]}" -o "$out/allure" || true
+          fi
+          python3 reports/dashboard/job_summary.py "$NAME" reports/raw >> "$GITHUB_STEP_SUMMARY"
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v7
@@ -74,3 +100,11 @@ jobs:
           path: ${{ inputs.results-path }}
           retention-days: 14
           if-no-files-found: warn
+      - name: Upload HTML report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: report-${{ inputs.name }}
+          path: reports/html/${{ inputs.name }}
+          retention-days: 14
+          if-no-files-found: ignore

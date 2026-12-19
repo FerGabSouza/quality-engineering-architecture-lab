@@ -19,9 +19,6 @@ concurrency:
 permissions:
   contents: read
 
-env:
-  SMOKE: ${{ github.event_name == 'workflow_dispatch' && inputs.scope == 'smoke' }}
-
 jobs:
   changes:
     name: Detect changed areas
@@ -85,6 +82,10 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Secret scanning (gitleaks, full history)
+        run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.28.0 git /repo --no-banner --redact
       - uses: ./.github/actions/setup-toolchain
         with:
           node: 'true'
@@ -103,178 +104,108 @@ jobs:
           bash <(curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12
           ./actionlint -color
 
-  unit:
-    name: Unit and component (${{ matrix.suite }})
+  # Each framework has its own workflow (also runnable on its own from the Actions tab).
+  # CI calls the ones affected by the change and then builds one dashboard and one gate.
+  vitest:
     needs: changes
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - suite: shop-api
-            run: npm run test:ci -w apps/shop-api
-            node: true
-          - suite: storefront
-            run: npm run test:ci -w apps/storefront
-            node: true
-          - suite: nfc
-            run: cd nfc && pytest --junitxml=../reports/raw/nfc/junit.xml --alluredir=../reports/raw/nfc/allure-results
-            python: nfc/requirements.txt
-          - suite: mobile-unit
-            run: cd mobile/appium && pytest -m "not device" --junitxml=../../reports/raw/mobile/junit.xml
-            python: mobile/appium/requirements.txt
-    uses: ./.github/workflows/_suite.yml
+    uses: ./.github/workflows/vitest.yml
+    secrets: inherit
     with:
-      name: ${{ matrix.suite }}
-      run: ${{ matrix.run }}
-      node: ${{ matrix.node == true }}
-      python-requirements: ${{ matrix.python || '' }}
+      smoke: ${{ github.event_name == 'workflow_dispatch' && inputs.scope == 'smoke' }}
 
-  api-jvm:
-    name: API JVM (${{ matrix.module }})
+  nfc:
+    needs: changes
+    if: needs.changes.outputs.all == 'true' || needs.changes.outputs.nfc == 'true'
+    uses: ./.github/workflows/nfc.yml
+    secrets: inherit
+    with:
+      smoke: ${{ github.event_name == 'workflow_dispatch' && inputs.scope == 'smoke' }}
+
+  appium:
+    needs: changes
+    if: needs.changes.outputs.all == 'true' || needs.changes.outputs.mobile == 'true'
+    uses: ./.github/workflows/appium.yml
+    secrets: inherit
+
+  rest-assured:
     needs: changes
     if: needs.changes.outputs.all == 'true' || needs.changes.outputs.api == 'true'
-    strategy:
-      fail-fast: false
-      matrix:
-        module: [api/rest-assured, api/karate]
-    uses: ./.github/workflows/_suite.yml
+    uses: ./.github/workflows/rest-assured.yml
+    secrets: inherit
     with:
-      name: ${{ matrix.module == 'api/karate' && 'karate' || 'rest-assured' }}
-      java: true
-      stack: true
-      stack-profiles: demo-apps
-      run: |
-        TAGS=$([ "$SMOKE" = "true" ] && echo "-Dgroups=smoke -Dcucumber.filter.tags=@smoke -Dkarate.options.tags=@smoke" || echo "")
-        mvn -B -pl ${{ matrix.module }} test $TAGS
-        mkdir -p reports/raw && cp -r ${{ matrix.module }}/target reports/raw/${{ matrix.module == 'api/karate' && 'karate' || 'rest-assured' }}
+      smoke: ${{ github.event_name == 'workflow_dispatch' && inputs.scope == 'smoke' }}
 
-  api-playwright:
-    name: API Playwright
+  karate:
     needs: changes
     if: needs.changes.outputs.all == 'true' || needs.changes.outputs.api == 'true'
-    uses: ./.github/workflows/_suite.yml
+    uses: ./.github/workflows/karate.yml
+    secrets: inherit
     with:
-      name: playwright-api
-      node: true
-      stack: true
-      run: npx playwright test -c api/playwright-api
+      smoke: ${{ github.event_name == 'workflow_dispatch' && inputs.scope == 'smoke' }}
+
+  playwright-api:
+    needs: changes
+    if: needs.changes.outputs.all == 'true' || needs.changes.outputs.api == 'true'
+    uses: ./.github/workflows/playwright-api.yml
+    secrets: inherit
+    with:
+      smoke: ${{ github.event_name == 'workflow_dispatch' && inputs.scope == 'smoke' }}
 
   contracts:
-    name: Contracts (OpenAPI, JSON Schema, Pact)
     needs: changes
     if: needs.changes.outputs.all == 'true' || needs.changes.outputs.contracts == 'true'
-    uses: ./.github/workflows/_suite.yml
+    uses: ./.github/workflows/contracts.yml
+    secrets: inherit
     with:
-      name: contracts
-      node: true
-      stack: true
-      run: |
-        cd contracts
-        npx vitest run --reporter=default --reporter=junit --outputFile.junit=../reports/raw/contracts/junit.xml
-        cp -r pacts ../reports/raw/contracts/
+      smoke: ${{ github.event_name == 'workflow_dispatch' && inputs.scope == 'smoke' }}
 
-  web-playwright:
-    name: Web Playwright (${{ matrix.project }})
+  playwright-web:
     needs: changes
     if: needs.changes.outputs.all == 'true' || needs.changes.outputs.web == 'true'
-    strategy:
-      fail-fast: false
-      matrix:
-        project: [chromium, firefox, webkit, accessibility]
-    uses: ./.github/workflows/_suite.yml
+    uses: ./.github/workflows/playwright-web.yml
+    secrets: inherit
     with:
-      name: playwright-${{ matrix.project }}
-      node: true
-      stack: true
-      run: |
-        cd web/playwright
-        npx playwright install --with-deps ${{ matrix.project == 'accessibility' && 'chromium' || matrix.project }}
-        GREP=$([ "$SMOKE" = "true" ] && echo "--grep @smoke" || echo "")
-        REPORT_DIR=../../reports/raw/playwright-${{ matrix.project }} npx playwright test --project=${{ matrix.project }} $GREP
+      smoke: ${{ github.event_name == 'workflow_dispatch' && inputs.scope == 'smoke' }}
 
-  visual:
-    name: Visual regression (Playwright container)
+  selenium:
     needs: changes
     if: needs.changes.outputs.all == 'true' || needs.changes.outputs.web == 'true'
-    uses: ./.github/workflows/_suite.yml
+    uses: ./.github/workflows/selenium.yml
+    secrets: inherit
     with:
-      name: playwright-visual
-      node: true
-      stack: true
-      # Baselines are rendered in this exact image; running elsewhere changes fonts.
-      run: |
-        docker run --rm --network host --ipc=host -e CI=1 -e REPORT_DIR=/repo/reports/raw/playwright-visual \
-          -v "$PWD:/repo" -w /repo/web/playwright mcr.microsoft.com/playwright:v1.63.0-noble \
-          npx playwright test --project=visual
+      smoke: ${{ github.event_name == 'workflow_dispatch' && inputs.scope == 'smoke' }}
 
-  web-selenium:
-    name: Web Selenium Grid (${{ matrix.browser }})
+  robot-framework:
     needs: changes
     if: needs.changes.outputs.all == 'true' || needs.changes.outputs.web == 'true'
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - browser: chrome
-            port: 4444
-          - browser: firefox
-            port: 4445
-    uses: ./.github/workflows/_suite.yml
+    uses: ./.github/workflows/robot-framework.yml
+    secrets: inherit
     with:
-      name: selenium-${{ matrix.browser }}
-      java: true
-      stack: true
-      stack-profiles: grid
-      run: |
-        TAGS=$([ "$SMOKE" = "true" ] && echo "-Dcucumber.filter.tags=@smoke" || echo "")
-        SELENIUM_REMOTE_URL=http://localhost:${{ matrix.port }} APP_BASE_URL=http://shop-api:3000 \
-          mvn -B -pl web/selenium test -Dbrowser=${{ matrix.browser }} $TAGS
-        mkdir -p reports/raw && cp -r web/selenium/target reports/raw/selenium-${{ matrix.browser }}
-
-  robot:
-    name: Web Robot Framework
-    needs: changes
-    if: needs.changes.outputs.all == 'true' || needs.changes.outputs.web == 'true'
-    uses: ./.github/workflows/_suite.yml
-    with:
-      name: robot
-      python-requirements: web/robot-framework/requirements.txt
-      stack: true
-      stack-profiles: demo-apps grid
-      run: |
-        INCLUDE=$([ "$SMOKE" = "true" ] && echo "--include smoke" || echo "")
-        robot $INCLUDE --outputdir reports/raw/robot --xunit xunit.xml \
-          --listener allure_robotframework:reports/raw/robot/allure-results web/robot-framework/tests
+      smoke: ${{ github.event_name == 'workflow_dispatch' && inputs.scope == 'smoke' }}
 
   integration:
-    name: Integration, database and messaging
     needs: changes
     if: needs.changes.outputs.all == 'true' || needs.changes.outputs.integration == 'true'
-    uses: ./.github/workflows/_suite.yml
+    uses: ./.github/workflows/integration.yml
+    secrets: inherit
     with:
-      name: integration
-      python-requirements: integration/requirements.txt
-      stack: true
+      smoke: ${{ github.event_name == 'workflow_dispatch' && inputs.scope == 'smoke' }}
       # Chaos tests stop containers; they run on main and manual runs, not on every PR.
-      run: |
-        export CHAOS=${{ github.event_name != 'pull_request' && '1' || '0' }}
-        cd integration && pytest --junitxml=../reports/raw/integration/junit.xml --alluredir=../reports/raw/integration/allure-results
+      chaos: ${{ github.event_name != 'pull_request' }}
 
-  performance-smoke:
-    name: Performance smoke (k6 quality gate)
+  k6-smoke:
     needs: changes
     if: needs.changes.outputs.all == 'true' || needs.changes.outputs.performance == 'true'
-    uses: ./.github/workflows/_suite.yml
+    uses: ./.github/workflows/k6.yml
+    secrets: inherit
     with:
-      name: k6-smoke
-      stack: true
-      run: performance/k6/run.sh smoke
+      profile: smoke
 
   report:
     name: Quality dashboard and gate
     if: always()
     needs:
-      [static-analysis, unit, api-jvm, api-playwright, contracts, web-playwright, visual, web-selenium, robot, integration, performance-smoke]
+      [static-analysis, vitest, nfc, appium, rest-assured, karate, playwright-api, contracts, playwright-web, selenium, robot-framework, integration, k6-smoke]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -309,7 +240,7 @@ jobs:
     name: Quality gate
     if: always()
     needs:
-      [static-analysis, unit, api-jvm, api-playwright, contracts, web-playwright, visual, web-selenium, robot, integration, performance-smoke]
+      [static-analysis, vitest, nfc, appium, rest-assured, karate, playwright-api, contracts, playwright-web, selenium, robot-framework, integration, k6-smoke]
     runs-on: ubuntu-24.04
     steps:
       # Skipped jobs (areas untouched by the PR) are fine; failed or cancelled ones are not.

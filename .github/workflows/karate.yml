@@ -1,0 +1,31 @@
+name: Karate
+
+# Karate API scenarios driven by the shared test data.
+on:
+  workflow_call:
+    inputs:
+      smoke:
+        type: boolean
+        default: false
+  workflow_dispatch:
+    inputs:
+      smoke:
+        description: Run only the tests tagged smoke
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  karate:
+    uses: ./.github/workflows/_suite.yml
+    secrets: inherit
+    with:
+      name: karate
+      java: true
+      stack: true
+      html-reports: api/karate/target/karate-reports
+      run: |
+        mvn -B -pl api/karate test ${{ inputs.smoke && '-Dkarate.options.tags=@smoke' || '' }}
+        mkdir -p reports/raw && cp -r api/karate/target reports/raw/karate

@@ -1,0 +1,32 @@
+name: Robot Framework
+
+# Robot Framework suite (native BDD keywords) against the local The Internet image.
+on:
+  workflow_call:
+    inputs:
+      smoke:
+        type: boolean
+        default: false
+  workflow_dispatch:
+    inputs:
+      smoke:
+        description: Run only the tests tagged smoke
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  robot:
+    uses: ./.github/workflows/_suite.yml
+    secrets: inherit
+    with:
+      name: robot
+      python-requirements: web/robot-framework/requirements.txt
+      stack: true
+      stack-profiles: demo-apps grid
+      html-reports: reports/raw/robot/log.html reports/raw/robot/report.html
+      run: |
+        robot ${{ inputs.smoke && '--include smoke' || '' }} --outputdir reports/raw/robot --xunit xunit.xml \
+          --listener allure_robotframework:reports/raw/robot/allure-results web/robot-framework/tests

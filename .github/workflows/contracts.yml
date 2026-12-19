@@ -1,0 +1,32 @@
+name: Contracts
+
+# OpenAPI validation, JSON Schema drift and Pact consumer/provider verification.
+on:
+  workflow_call:
+    inputs:
+      smoke:
+        type: boolean
+        default: false
+  workflow_dispatch:
+    inputs:
+      smoke:
+        description: Run only the tests tagged smoke
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    uses: ./.github/workflows/_suite.yml
+    secrets: inherit
+    with:
+      name: contracts
+      node: true
+      stack: true
+      html-reports: contracts/pacts
+      run: |
+        cd contracts
+        npx vitest run --reporter=default --reporter=junit --outputFile.junit=../reports/raw/contracts/junit.xml
+        cp -r pacts ../reports/raw/contracts/

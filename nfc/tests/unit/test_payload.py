@@ -16,6 +16,7 @@ def test_accepts_product_links(uri, product_id):
     assert product_link_from([uri_record(uri)]).product_id == product_id
 
 
+@pytest.mark.smoke
 def test_uses_the_uri_record_when_a_text_label_comes_first():
     assert product_link_from([text_record("Headlamp"), uri_record("labshop://product/3")]).product_id == 3
 
