@@ -1,4 +1,4 @@
-# 0004 — Screenplay for Selenium, page objects for Playwright
+# 0004: Screenplay for Selenium, page objects for Playwright
 
 ## Context
 

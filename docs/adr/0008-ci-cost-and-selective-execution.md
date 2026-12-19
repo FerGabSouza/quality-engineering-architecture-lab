@@ -1,4 +1,4 @@
-# 0008 — CI on free-tier runners: reusable workflows and selective execution
+# 0008: CI on free-tier runners: reusable workflows and selective execution
 
 ## Context
 

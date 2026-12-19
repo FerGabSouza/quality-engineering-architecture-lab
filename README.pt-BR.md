@@ -14,13 +14,13 @@ Um laboratório funcional de arquiteturas de teste para um sistema realista: uma
 
 ## O que o projeto demonstra
 
-- **Desenho de testes orientado a risco** — totais em valores-limite, venda acima do estoque sob concorrência, timeout de pagamento, eventos perdidos ou duplicados, quebra de contrato ([estratégia de testes](docs/test-strategy/test-strategy.md)).
-- **Uma ferramenta por responsabilidade** — REST Assured, Karate e Playwright API cobrem ângulos diferentes da API; Playwright, Selenium Grid e Robot Framework cobrem preocupações diferentes da interface ([ADR 0003](docs/adr/0003-one-tool-per-job.md)).
-- **Contratos com fonte única de verdade** — o OpenAPI gera os JSON Schemas; o Pact é gerado a partir do cliente de produção ([ADR 0005](docs/adr/0005-openapi-as-contract-source-of-truth.md)).
-- **Testes de resiliência que encontraram um defeito real** — a suíte de caos mostrou que a API nunca reconectava ao RabbitMQ após o broker reiniciar; o defeito foi corrigido e o teste ficou como regressão.
-- **Quality gates de performance** — thresholds do k6 em todo PR relevante; JMeter e Locust modelam a mesma jornada ([ADR 0007](docs/adr/0007-performance-quality-gates.md)).
-- **NFC** — codec NDEF e layout de tag Type 2 validados contra uma implementação independente, com separação rígida entre testes simulados e de hardware ([ADR 0011](docs/adr/0011-nfc-simulation-and-hardware-boundary.md)).
-- **CI pensada para os minutos gratuitos** — reusable workflows, matrizes, cache, execução seletiva por caminho, CodeQL, SonarCloud e Dependabot ([ADR 0008](docs/adr/0008-ci-cost-and-selective-execution.md)).
+- **Desenho de testes orientado a risco**: totais em valores-limite, venda acima do estoque sob concorrência, timeout de pagamento, eventos perdidos ou duplicados, quebra de contrato ([estratégia de testes](docs/test-strategy/test-strategy.md)).
+- **Uma ferramenta por responsabilidade**: REST Assured, Karate e Playwright API cobrem ângulos diferentes da API; Playwright, Selenium Grid e Robot Framework cobrem preocupações diferentes da interface ([ADR 0003](docs/adr/0003-one-tool-per-job.md)).
+- **Contratos com fonte única de verdade**: o OpenAPI gera os JSON Schemas; o Pact é gerado a partir do cliente de produção ([ADR 0005](docs/adr/0005-openapi-as-contract-source-of-truth.md)).
+- **Testes de resiliência que encontraram um defeito real**: a suíte de caos mostrou que a API nunca reconectava ao RabbitMQ após o broker reiniciar; o defeito foi corrigido e o teste ficou como regressão.
+- **Quality gates de performance**: thresholds do k6 em todo PR relevante; JMeter e Locust modelam a mesma jornada ([ADR 0007](docs/adr/0007-performance-quality-gates.md)).
+- **NFC**: codec NDEF e layout de tag Type 2 validados contra uma implementação independente, com separação rígida entre testes simulados e de hardware ([ADR 0011](docs/adr/0011-nfc-simulation-and-hardware-boundary.md)).
+- **CI pensada para os minutos gratuitos**: reusable workflows, matrizes, cache, execução seletiva por caminho, CodeQL, SonarCloud e Dependabot ([ADR 0008](docs/adr/0008-ci-cost-and-selective-execution.md)).
 
 ## Arquitetura
 
@@ -69,7 +69,7 @@ Mais diagramas (sequência do checkout, arquitetura de testes, CI) em [docs/arch
 ## Início rápido
 
 ```bash
-cp .env.example .env            # valores padrão apenas para uso local
+cp .env.example .env            # valores padrão apenas para uso local (ou: make vault)
 make setup                      # npm ci, venvs Python, compilação Maven, Chromium do Playwright
 make up-all                     # SUT + apps de demonstração + Selenium Grid (aguarda health checks)
 make all                        # todas as suítes + k6 smoke e depois reports/site/index.html
@@ -117,9 +117,18 @@ As suítes de unidade e componente usam fakes em memória e MSW. Todo o resto ro
 
 ## Relatórios
 
-- `reports/site/index.html` — totais, resultados por framework, falhas, performance (p50/p95/p99, throughput, erros), contratos, histórico, evidências e links para os relatórios nativos.
+- `reports/site/index.html`: totais, resultados por framework, falhas, performance (p50/p95/p99, throughput, erros), contratos, histórico, evidências e links para os relatórios nativos.
 - Relatórios nativos: HTML do Playwright (traces, vídeos e screenshots de falha), Karate, log/report do Robot, export do dashboard web do k6, dashboard HTML do JMeter, HTML do Locust.
 - Allure: `ALLURE=1 make all` consolida os resultados Allure de Playwright, JUnit/Cucumber, pytest e Robot.
+- No GitHub Actions cada framework tem o próprio workflow, e cada execução publica o artefato `report-<suite>` com o relatório HTML nativo e um relatório Allure em arquivo único. Baixe pela página da execução (Artifacts) ou com `gh run download <run-id> --pattern 'report-*'`. Detalhes em [Pipeline de CI](docs/test-strategy/ci-pipeline.md).
+
+## Segredos
+
+As quatro credenciais do laboratório (senha do usuário de teste, chave de assinatura do token, senhas do PostgreSQL e do RabbitMQ) vêm de variáveis de ambiente. Localmente elas podem ficar em um cofre: `make vault` sobe o OpenBao (Vault open source), gera valores aleatórios e grava um `.env` ignorado pelo git; `scripts/secrets/vault.sh exec -- <comando>` executa um comando com as credenciais sem gravar nada em disco. Na CI elas vêm dos secrets do repositório. O gitleaks varre todo o histórico a cada push. Veja [docs/security/secrets.md](docs/security/secrets.md).
+
+## Agentes e skills
+
+`.claude/skills/` tem uma skill por framework (estrutura, regras, comandos e checklist de revisão) e a skill `lab-review`, que escolhe as skills certas para cada mudança a partir de `scripts/review/changed-areas.sh`. `.claude/agents/` tem um revisor de código, um autor de testes, um investigador de testes instáveis, um mantenedor de pipeline e um analista de performance. Um hook em `.claude/settings.json` impede `git commit` pelo Claude Code enquanto o diff preparado não passar pela revisão. Os checklists são Markdown comum e servem também para revisão feita por pessoas. Ponto de entrada: [CLAUDE.md](CLAUDE.md).
 
 ## Limitações conhecidas
 

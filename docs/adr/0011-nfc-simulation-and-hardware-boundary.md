@@ -1,4 +1,4 @@
-# 0011 — NFC: own codec with an independent oracle; hardware tests separated
+# 0011: NFC: own codec with an independent oracle; hardware tests separated
 
 ## Context
 

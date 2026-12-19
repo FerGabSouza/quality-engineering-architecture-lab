@@ -1,4 +1,4 @@
-# 0006 — Test data management and isolation in a shared environment
+# 0006: Test data management and isolation in a shared environment
 
 ## Context
 

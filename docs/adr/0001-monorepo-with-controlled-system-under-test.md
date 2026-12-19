@@ -1,4 +1,4 @@
-# 0001 — Monorepo with a controlled system under test
+# 0001: Monorepo with a controlled system under test
 
 ## Context
 

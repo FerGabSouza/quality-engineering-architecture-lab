@@ -14,13 +14,13 @@ A working lab of test architectures for one realistic system: an order API with 
 
 ## What it demonstrates
 
-- **Test design driven by risk** — totals at boundaries, overselling under concurrency, payment timeouts, lost or duplicated events, contract drift ([test strategy](docs/test-strategy/test-strategy.md)).
-- **One tool per job** — REST Assured, Karate and Playwright API each cover a different angle of the API; Playwright, Selenium Grid and Robot Framework cover different UI concerns ([ADR 0003](docs/adr/0003-one-tool-per-job.md)).
-- **Contracts with a single source of truth** — OpenAPI generates the JSON Schemas; Pact is generated from the production client ([ADR 0005](docs/adr/0005-openapi-as-contract-source-of-truth.md)).
-- **Resilience tests that found a real defect** — the chaos suite showed the API never reconnected to RabbitMQ after a broker restart; it was fixed and the test stays as a regression check.
-- **Performance quality gates** — k6 thresholds on every relevant PR; JMeter and Locust model the same journey ([ADR 0007](docs/adr/0007-performance-quality-gates.md)).
-- **NFC** — NDEF codec and Type 2 tag layout validated against an independent implementation, with a strict line between simulated and hardware tests ([ADR 0011](docs/adr/0011-nfc-simulation-and-hardware-boundary.md)).
-- **CI built for free-tier minutes** — reusable workflows, matrices, caches, path-based selective execution, CodeQL, SonarCloud, Dependabot ([ADR 0008](docs/adr/0008-ci-cost-and-selective-execution.md)).
+- **Test design driven by risk**: totals at boundaries, overselling under concurrency, payment timeouts, lost or duplicated events, contract drift ([test strategy](docs/test-strategy/test-strategy.md)).
+- **One tool per job**: REST Assured, Karate and Playwright API each cover a different angle of the API; Playwright, Selenium Grid and Robot Framework cover different UI concerns ([ADR 0003](docs/adr/0003-one-tool-per-job.md)).
+- **Contracts with a single source of truth**: OpenAPI generates the JSON Schemas; Pact is generated from the production client ([ADR 0005](docs/adr/0005-openapi-as-contract-source-of-truth.md)).
+- **Resilience tests that found a real defect**: the chaos suite showed the API never reconnected to RabbitMQ after a broker restart; it was fixed and the test stays as a regression check.
+- **Performance quality gates**: k6 thresholds on every relevant PR; JMeter and Locust model the same journey ([ADR 0007](docs/adr/0007-performance-quality-gates.md)).
+- **NFC**: NDEF codec and Type 2 tag layout validated against an independent implementation, with a strict line between simulated and hardware tests ([ADR 0011](docs/adr/0011-nfc-simulation-and-hardware-boundary.md)).
+- **CI built for free-tier minutes**: reusable workflows, matrices, caches, path-based selective execution, CodeQL, SonarCloud, Dependabot ([ADR 0008](docs/adr/0008-ci-cost-and-selective-execution.md)).
 
 ## Architecture
 
@@ -69,7 +69,7 @@ More diagrams (checkout sequence, test architecture, CI) in [docs/architecture/o
 ## Quick start
 
 ```bash
-cp .env.example .env            # local-only defaults
+cp .env.example .env            # local-only defaults (or: make vault)
 make setup                      # npm ci, Python venvs, Maven compile, Playwright Chromium
 make up-all                     # SUT + demo apps + Selenium Grid (waits for health checks)
 make all                        # every suite + k6 smoke, then reports/site/index.html
@@ -81,7 +81,7 @@ Open `reports/site/index.html`. `PERF=full make all` adds k6 load/stress/spike, 
 
 | Command | What it runs |
 |---|---|
-| `make unit` | Vitest (API + storefront), NFC, Appium unit tests — no stack needed |
+| `make unit` | Vitest (API + storefront), NFC, Appium unit tests, no stack needed |
 | `make contracts` | OpenAPI validation, schema drift, Pact consumer then provider |
 | `mvn -pl api/rest-assured test` | REST Assured + Cucumber (`-Dgroups=smoke`, `-Dcucumber.filter.tags=@smoke`) |
 | `mvn -pl api/karate test` | Karate (`-Dkarate.options.tags=@smoke`) |
@@ -117,9 +117,18 @@ Unit and component suites use in-memory fakes and MSW. Everything else runs agai
 
 ## Reports
 
-- `reports/site/index.html` — totals, per-framework results, failures, performance (p50/p95/p99, throughput, errors), contracts, history, evidence and links to native reports.
+- `reports/site/index.html`: totals, per-framework results, failures, performance (p50/p95/p99, throughput, errors), contracts, history, evidence and links to native reports.
 - Native reports: Playwright HTML (traces, videos, screenshots on failure), Karate, Robot log/report, k6 web dashboard export, JMeter HTML dashboard, Locust HTML.
 - Allure: `ALLURE=1 make all` merges Allure results from Playwright, JUnit/Cucumber, pytest and Robot.
+- In GitHub Actions every framework has its own workflow, and every run uploads a `report-<suite>` artifact with the native HTML report and a single-file Allure report. Download it from the run page (Artifacts) or with `gh run download <run-id> --pattern 'report-*'`. Details in [CI pipeline](docs/test-strategy/ci-pipeline.md).
+
+## Secrets
+
+The four lab credentials (test user password, token signing key, PostgreSQL and RabbitMQ passwords) come from the environment. Locally you can keep them in a vault: `make vault` starts OpenBao (open-source Vault), generates random values and writes a git-ignored `.env`; `scripts/secrets/vault.sh exec -- <command>` runs a command with them without writing anything to disk. In CI they come from repository secrets. gitleaks scans the full history on every push. See [docs/security/secrets.md](docs/security/secrets.md).
+
+## Agents and skills
+
+`.claude/skills/` has one skill per framework (structure, rules, commands and a review checklist) and a `lab-review` skill that picks the right ones for a change from `scripts/review/changed-areas.sh`. `.claude/agents/` has a code reviewer, a test author, a flaky test investigator, a pipeline maintainer and a performance analyst. A hook in `.claude/settings.json` blocks `git commit` from Claude Code until the staged diff was reviewed. The checklists are plain Markdown and apply to human reviewers too. Entry point: [CLAUDE.md](CLAUDE.md).
 
 ## Known limitations
 

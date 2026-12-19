@@ -1,4 +1,4 @@
-# 0005 — OpenAPI as contract source of truth, Pact for consumer expectations
+# 0005: OpenAPI as contract source of truth, Pact for consumer expectations
 
 ## Context
 
