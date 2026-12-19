@@ -22,7 +22,7 @@
     <rest-assured.version>5.5.7</rest-assured.version>
     <cucumber.version>7.34.9</cucumber.version>
     <junit.version>5.14.5</junit.version>
-    <allure.version>2.35.6</allure.version>
+    <allure.version>3.2.0</allure.version>
     <aspectj.version>1.9.27</aspectj.version>
     <selenium.version>4.55.0</selenium.version>
     <karate.version>1.5.2</karate.version>
