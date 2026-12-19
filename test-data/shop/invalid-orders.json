@@ -1,0 +1,9 @@
+[
+  { "name": "empty items", "body": { "items": [], "payment": { "cardNumber": "4111111111111111" } }, "invalidField": "items" },
+  { "name": "zero quantity", "body": { "items": [{ "productId": 1, "quantity": 0 }], "payment": { "cardNumber": "4111111111111111" } }, "invalidField": "items.0.quantity" },
+  { "name": "quantity above 50", "body": { "items": [{ "productId": 1, "quantity": 51 }], "payment": { "cardNumber": "4111111111111111" } }, "invalidField": "items.0.quantity" },
+  { "name": "negative product id", "body": { "items": [{ "productId": -1, "quantity": 1 }], "payment": { "cardNumber": "4111111111111111" } }, "invalidField": "items.0.productId" },
+  { "name": "card with letters", "body": { "items": [{ "productId": 1, "quantity": 1 }], "payment": { "cardNumber": "4111abcd11111111" } }, "invalidField": "payment.cardNumber" },
+  { "name": "card too short", "body": { "items": [{ "productId": 1, "quantity": 1 }], "payment": { "cardNumber": "41111" } }, "invalidField": "payment.cardNumber" },
+  { "name": "missing payment", "body": { "items": [{ "productId": 1, "quantity": 1 }] }, "invalidField": "payment" }
+]
