@@ -7,7 +7,7 @@ const order = (productId: number, quantity = 1, cardNumber = '4111111111111111')
 });
 
 test.describe('orders API', () => {
-  test('concurrent checkouts never oversell the last units', async ({ customer }) => {
+  test('concurrent checkouts never oversell the last units @smoke', async ({ customer }) => {
     // Product 5 is reserved for this test (see test-data/README.md).
     await customer.setStock(5, 5);
 

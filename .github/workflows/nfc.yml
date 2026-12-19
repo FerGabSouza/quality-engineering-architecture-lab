@@ -1,0 +1,29 @@
+name: NFC
+
+# Simulated NFC tests (NDEF codec, Type 2 tag layout, reader). Hardware tests skip without a reader.
+on:
+  workflow_call:
+    inputs:
+      smoke:
+        type: boolean
+        default: false
+  workflow_dispatch:
+    inputs:
+      smoke:
+        description: Run only the tests tagged smoke
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  nfc:
+    uses: ./.github/workflows/_suite.yml
+    secrets: inherit
+    with:
+      name: nfc
+      python-requirements: nfc/requirements.txt
+      run: |
+        cd nfc
+        pytest ${{ inputs.smoke && '-m smoke' || '' }} --junitxml=../reports/raw/nfc/junit.xml --alluredir=../reports/raw/nfc/allure-results

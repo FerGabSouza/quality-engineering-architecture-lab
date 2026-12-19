@@ -1,0 +1,38 @@
+name: Integration
+
+# pytest against the real stack: PostgreSQL, MongoDB, RabbitMQ, payment gateway and chaos tests.
+on:
+  workflow_call:
+    inputs:
+      smoke:
+        type: boolean
+        default: false
+      chaos:
+        type: boolean
+        default: true
+  workflow_dispatch:
+    inputs:
+      smoke:
+        description: Run only the tests tagged smoke
+        type: boolean
+        default: false
+      chaos:
+        description: Include tests that stop and restart containers
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    uses: ./.github/workflows/_suite.yml
+    secrets: inherit
+    with:
+      name: integration
+      python-requirements: integration/requirements.txt
+      stack: true
+      run: |
+        export CHAOS=${{ inputs.chaos && '1' || '0' }}
+        cd integration
+        pytest ${{ inputs.smoke && '-m smoke' || '' }} --junitxml=../reports/raw/integration/junit.xml --alluredir=../reports/raw/integration/allure-results

@@ -1,0 +1,37 @@
+name: k6
+
+# k6 checkout journey with thresholds as quality gates. Always runs against the local stack.
+on:
+  workflow_call:
+    inputs:
+      profile:
+        type: string
+        default: smoke
+      soak-duration:
+        type: string
+        default: 30m
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: Load profile
+        type: choice
+        options: [smoke, load, stress, spike, soak]
+        default: smoke
+      soak-duration:
+        description: Duration of the soak profile
+        default: 30m
+
+permissions:
+  contents: read
+
+jobs:
+  k6:
+    name: k6 (${{ inputs.profile }})
+    uses: ./.github/workflows/_suite.yml
+    secrets: inherit
+    with:
+      name: k6-${{ inputs.profile }}
+      stack: true
+      timeout-minutes: 60
+      html-reports: reports/raw/k6
+      run: SOAK_DURATION=${{ inputs.soak-duration }} performance/k6/run.sh ${{ inputs.profile }}

@@ -1,10 +1,16 @@
-name: Mobile (Android emulator)
+name: Appium
 
-# Manual only: emulator boots take several minutes and the job has not been validated
-# on GitHub-hosted runners yet. See docs/test-strategy/mobile-and-nfc.md.
+# Mobile tests. Unit tests of capabilities, deep links and screen objects run everywhere.
+# Device tests need an Android emulator: they run only on manual dispatch with emulator=true,
+# because emulator boots take several minutes and the job is not validated on hosted runners yet.
 on:
+  workflow_call:
   workflow_dispatch:
     inputs:
+      emulator:
+        description: Boot an Android emulator and run the device tests
+        type: boolean
+        default: false
       api-level:
         default: '34'
 
@@ -12,7 +18,20 @@ permissions:
   contents: read
 
 jobs:
+  unit:
+    name: Appium (unit)
+    uses: ./.github/workflows/_suite.yml
+    secrets: inherit
+    with:
+      name: mobile
+      python-requirements: mobile/appium/requirements.txt
+      run: |
+        cd mobile/appium
+        pytest -m "not device" --junitxml=../../reports/raw/mobile/junit.xml --alluredir=../../reports/raw/mobile/allure-results
+
   android:
+    name: Appium (Android emulator)
+    if: github.event_name == 'workflow_dispatch' && inputs.emulator
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:

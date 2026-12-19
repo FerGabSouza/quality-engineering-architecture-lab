@@ -1,0 +1,23 @@
+name: JMeter
+
+# JMeter checkout load test in non-GUI mode with the HTML dashboard and a quality gate.
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  jmeter:
+    uses: ./.github/workflows/_suite.yml
+    secrets: inherit
+    with:
+      name: jmeter
+      java: true
+      stack: true
+      timeout-minutes: 30
+      html-reports: reports/raw/jmeter/html
+      run: |
+        curl -fsSL https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-5.6.3.tgz | tar -xz -C "$RUNNER_TEMP"
+        JMETER_HOME="$RUNNER_TEMP/apache-jmeter-5.6.3" performance/jmeter/run.sh

@@ -1,0 +1,32 @@
+name: REST Assured
+
+# Java API tests (JUnit 5 + Cucumber) against the shop API and the local Restful Booker.
+on:
+  workflow_call:
+    inputs:
+      smoke:
+        type: boolean
+        default: false
+  workflow_dispatch:
+    inputs:
+      smoke:
+        description: Run only the tests tagged smoke
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  rest-assured:
+    uses: ./.github/workflows/_suite.yml
+    secrets: inherit
+    with:
+      name: rest-assured
+      java: true
+      stack: true
+      stack-profiles: demo-apps
+      html-reports: api/rest-assured/target/cucumber/report.html api/rest-assured/target/surefire-reports
+      run: |
+        mvn -B -pl api/rest-assured test ${{ inputs.smoke && '-Dgroups=smoke -Dcucumber.filter.tags=@smoke' || '' }}
+        mkdir -p reports/raw && cp -r api/rest-assured/target reports/raw/rest-assured

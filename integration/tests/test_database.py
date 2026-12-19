@@ -10,6 +10,7 @@ from pymongo.errors import DuplicateKeyError
 pytestmark = [pytest.mark.database, allure.feature("Database")]
 
 
+@pytest.mark.smoke
 def test_confirmed_order_is_persisted_with_consistent_totals(shop, pg):
     order = shop.place_order(product_id=2, quantity=3).json()
 

@@ -10,6 +10,7 @@ pytestmark = allure.feature("Type 2 tag memory")
 MESSAGE = encode_message([uri_record("labshop://product/7")])
 
 
+@pytest.mark.smoke
 def test_formatted_ntag215_layout_round_trips():
     memory = build_memory(MESSAGE)
     assert len(memory) == DATA_START + NTAG215_DATA_BYTES

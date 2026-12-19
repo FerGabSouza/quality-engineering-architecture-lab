@@ -1,0 +1,32 @@
+name: Vitest
+
+# Unit and component tests of the system under test (shop-api) and the storefront (Vitest + MSW).
+on:
+  workflow_call:
+    inputs:
+      smoke:
+        type: boolean
+        default: false
+  workflow_dispatch:
+    inputs:
+      smoke:
+        description: Run only the tests tagged smoke
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  vitest:
+    name: Vitest (${{ matrix.suite }})
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [shop-api-unit, storefront-component]
+    uses: ./.github/workflows/_suite.yml
+    secrets: inherit
+    with:
+      name: ${{ matrix.suite }}
+      node: true
+      run: npm run test:ci -w apps/${{ matrix.suite == 'shop-api-unit' && 'shop-api' || 'storefront' }}

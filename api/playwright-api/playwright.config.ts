@@ -8,6 +8,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: [
     ['list'],
+    ['html', { outputFolder: `${REPORT_DIR}/html`, open: 'never' }],
     ['junit', { outputFile: `${REPORT_DIR}/junit.xml` }],
     ['allure-playwright', { resultsDir: `${REPORT_DIR}/allure-results` }],
   ],

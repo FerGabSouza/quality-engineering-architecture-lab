@@ -1,0 +1,54 @@
+name: Playwright Web
+
+# End-to-end, cross-browser, accessibility (axe-core) and visual regression tests.
+on:
+  workflow_call:
+    inputs:
+      smoke:
+        type: boolean
+        default: false
+  workflow_dispatch:
+    inputs:
+      smoke:
+        description: Run only the tests tagged smoke
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  browsers:
+    name: Playwright (${{ matrix.project }})
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [chromium, firefox, webkit, accessibility]
+    uses: ./.github/workflows/_suite.yml
+    secrets: inherit
+    with:
+      name: playwright-${{ matrix.project }}
+      node: true
+      stack: true
+      html-reports: reports/raw/playwright-${{ matrix.project }}/html
+      run: |
+        cd web/playwright
+        npx playwright install --with-deps ${{ matrix.project == 'accessibility' && 'chromium' || matrix.project }}
+        REPORT_DIR=../../reports/raw/playwright-${{ matrix.project }} \
+          npx playwright test --project=${{ matrix.project }} ${{ inputs.smoke && '--grep @smoke' || '' }}
+
+  visual:
+    name: Playwright (visual)
+    if: ${{ !inputs.smoke }}
+    uses: ./.github/workflows/_suite.yml
+    secrets: inherit
+    with:
+      name: playwright-visual
+      node: true
+      stack: true
+      html-reports: reports/raw/playwright-visual/html
+      # Baselines are rendered in this exact image; running elsewhere changes fonts.
+      run: |
+        docker run --rm --network host --ipc=host -e CI=1 -e REPORT_DIR=/repo/reports/raw/playwright-visual \
+          -v "$PWD:/repo" -w /repo/web/playwright mcr.microsoft.com/playwright:v1.63.0-noble \
+          npx playwright test --project=visual
