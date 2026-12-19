@@ -1,0 +1,16 @@
+{
+  "name": "@lab/api-playwright",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "API tests using Playwright's request context: concurrency, headers and negative cases.",
+  "scripts": {
+    "test": "playwright test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@types/node": "22.20.8",
+    "allure-playwright": "3.16.0"
+  }
+}
