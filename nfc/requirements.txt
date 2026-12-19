@@ -1,0 +1,5 @@
+pytest==9.2.0
+allure-pytest==2.16.2
+hypothesis==6.177.1
+# Independent NDEF implementation used only as a test oracle.
+ndeflib==0.3.3
