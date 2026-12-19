@@ -18,4 +18,4 @@ Free GitHub-hosted minutes are limited, and a monorepo with a dozen suites would
 ## Consequences
 
 - A docs-only PR costs one static-analysis job.
-- The workflows were validated with actionlint but, until the repository is pushed, not executed on GitHub-hosted runners.
+- The workflows run on GitHub-hosted runners; the Android emulator job is the only one not yet validated there.

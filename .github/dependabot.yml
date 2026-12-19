@@ -27,9 +27,19 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly, day: monday }
+    groups:
+      actions:
+        patterns: ['*']
   - package-ecosystem: docker
     directory: /apps/shop-api
     schedule: { interval: weekly, day: monday }
+    ignore:
+      # The runtime follows Node LTS lines (.nvmrc); odd-numbered releases are not LTS.
+      - dependency-name: node
+        update-types: [version-update:semver-major]
   - package-ecosystem: docker-compose
     directory: /
     schedule: { interval: weekly, day: monday }
+    groups:
+      compose-images:
+        update-types: [minor, patch]
