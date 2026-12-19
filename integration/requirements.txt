@@ -1,0 +1,7 @@
+pytest==9.2.0
+allure-pytest==2.16.2
+psycopg[binary]==3.3.10
+pymongo==4.20.3
+pika==1.5.2
+requests==2.34.2
+tenacity==9.2.1

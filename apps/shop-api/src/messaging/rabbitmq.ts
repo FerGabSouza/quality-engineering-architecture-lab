@@ -19,36 +19,65 @@ export async function assertTopology(channel: amqp.Channel): Promise<void> {
   await channel.bindQueue(AUDIT_QUEUE, ORDERS_EXCHANGE, 'order.*');
 }
 
+/**
+ * Publisher with lazy reconnection. A broker restart closes the channel; the next
+ * publish or health check opens a new one instead of failing forever.
+ */
 export class RabbitPublisher implements EventPublisher, HealthCheck {
   readonly name = 'rabbitmq';
+  private connection?: amqp.ChannelModel;
+  private channel?: amqp.ConfirmChannel;
+  private connecting?: Promise<amqp.ConfirmChannel>;
 
-  private constructor(
-    private readonly connection: amqp.ChannelModel,
-    private readonly channel: amqp.ConfirmChannel,
-  ) {}
+  private constructor(private readonly url: string) {}
 
   static async connect(url: string): Promise<RabbitPublisher> {
-    const connection = await amqp.connect(url);
-    const channel = await connection.createConfirmChannel();
-    await assertTopology(channel);
-    return new RabbitPublisher(connection, channel);
+    const publisher = new RabbitPublisher(url);
+    await publisher.ensureChannel();
+    return publisher;
+  }
+
+  private ensureChannel(): Promise<amqp.ConfirmChannel> {
+    if (this.channel) return Promise.resolve(this.channel);
+    this.connecting ??= (async () => {
+      try {
+        const connection = await amqp.connect(this.url);
+        const reset = () => {
+          this.connection = undefined;
+          this.channel = undefined;
+        };
+        connection.on('close', reset);
+        connection.on('error', reset);
+        const channel = await connection.createConfirmChannel();
+        channel.on('close', reset);
+        await assertTopology(channel);
+        this.connection = connection;
+        this.channel = channel;
+        return channel;
+      } finally {
+        this.connecting = undefined;
+      }
+    })();
+    return this.connecting;
   }
 
   async publish(event: OrderEvent): Promise<void> {
+    const channel = await this.ensureChannel();
     const routingKey = `order.${event.type.toLowerCase().replace(/^order_/, '')}`;
-    this.channel.publish(ORDERS_EXCHANGE, routingKey, Buffer.from(JSON.stringify(event)), {
+    channel.publish(ORDERS_EXCHANGE, routingKey, Buffer.from(JSON.stringify(event)), {
       contentType: 'application/json',
       persistent: true,
       messageId: `${event.orderId}:${event.type}`,
     });
-    await this.channel.waitForConfirms();
+    await channel.waitForConfirms();
   }
 
   async check(): Promise<void> {
-    await this.channel.checkExchange(ORDERS_EXCHANGE);
+    const channel = await this.ensureChannel();
+    await channel.checkExchange(ORDERS_EXCHANGE);
   }
 
   async close(): Promise<void> {
-    await this.connection.close();
+    await this.connection?.close();
   }
 }
