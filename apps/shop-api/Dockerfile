@@ -1,5 +1,5 @@
 # Build context is the repository root so the workspace lockfile is used.
-FROM node:22-alpine AS build
+FROM node:25-alpine AS build
 WORKDIR /repo
 COPY package.json package-lock.json ./
 COPY apps/shop-api/package.json apps/shop-api/
@@ -10,7 +10,7 @@ RUN --mount=type=secret,id=extra_ca,required=false \
 COPY apps/shop-api apps/shop-api
 RUN npm run build --workspace apps/shop-api && npm prune --omit=dev --workspace apps/shop-api
 
-FROM node:22-alpine
+FROM node:25-alpine
 ENV NODE_ENV=production STOREFRONT_DIR=/app/storefront
 WORKDIR /app/apps/shop-api
 COPY --from=build /repo/node_modules /app/node_modules
