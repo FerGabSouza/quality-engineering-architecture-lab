@@ -29,4 +29,6 @@ jobs:
     with:
       name: ${{ matrix.suite }}
       node: true
+      # Vitest's HTML report is a small app; open it with `npx vite preview --outDir <folder>`.
+      html-reports: reports/raw/${{ matrix.suite }}/html
       run: npm run test:ci -w apps/${{ matrix.suite == 'shop-api-unit' && 'shop-api' || 'storefront' }}
