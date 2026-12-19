@@ -2,7 +2,7 @@
 SHELL := /bin/bash
 PY_MODULES := nfc mobile/appium integration web/robot-framework
 
-.PHONY: help setup up up-all down reset lint test unit contracts api web web-cross-browser visual \
+.PHONY: help setup up up-all down reset vault secrets-scan lint test unit contracts api web web-cross-browser visual \
         selenium robot integration chaos nfc mobile perf-smoke perf-load perf-stress perf-spike perf-soak \
         jmeter locust all dashboard clean
 
@@ -21,6 +21,10 @@ up-all: ## Start SUT, local demo apps and Selenium Grid
 	docker compose --profile demo-apps --profile grid up -d --build --wait
 down: ## Stop everything and remove volumes
 	docker compose --profile demo-apps --profile grid down -v
+vault: ## Start the local secrets vault and generate credentials once
+	scripts/secrets/vault.sh up && scripts/secrets/vault.sh seed && scripts/secrets/vault.sh env
+secrets-scan: ## Scan the git history for leaked secrets (gitleaks)
+	docker run --rm -v "$$PWD:/repo" zricethezav/gitleaks:v8.28.0 git /repo --no-banner --redact
 reset: ## Restore seed data
 	curl -fsS -X POST http://localhost:3000/__test/reset
 
