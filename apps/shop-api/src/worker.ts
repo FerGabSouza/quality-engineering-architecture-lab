@@ -14,6 +14,11 @@ const log = (level: string, msg: string, extra: object = {}) =>
 
 const store = await MongoEventStore.connect(config.MONGO_URL, config.MONGO_DB);
 const connection = await amqp.connect(config.RABBITMQ_URL);
+// The container restarts the worker; exiting is simpler and safer than resuming a half-open consumer.
+connection.on('close', () => {
+  log('error', 'broker connection closed, exiting');
+  process.exit(1);
+});
 const channel = await connection.createChannel();
 await assertTopology(channel);
 await channel.prefetch(10);
