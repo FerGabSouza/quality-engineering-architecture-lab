@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-Format: [Michael Nygard's ADR template](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions) — context, decision, consequences. Superseded records stay in place with a pointer to the newer one.
+Format: [Michael Nygard's ADR template](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions), context, decision, consequences. Superseded records stay in place with a pointer to the newer one.
 
 | # | Decision | Status |
 |---|---|---|
@@ -16,3 +16,5 @@ Format: [Michael Nygard's ADR template](https://cognitect.com/blog/2011/11/15/do
 | [0010](0010-flaky-test-policy.md) | Flaky test policy | Accepted |
 | [0011](0011-nfc-simulation-and-hardware-boundary.md) | NFC: own codec with an independent oracle; hardware tests separated | Accepted |
 | [0012](0012-dashboard-built-only-from-run-artifacts.md) | Dashboard built only from run artifacts | Accepted |
+| [0013](0013-secrets-in-a-vault-and-ci-secrets.md) | Credentials from a vault locally and from repository secrets in CI | Accepted |
+| [0014](0014-framework-workflows-and-review-skills.md) | One workflow per framework, and framework skills as the review standard | Accepted |

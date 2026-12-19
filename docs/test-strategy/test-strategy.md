@@ -21,10 +21,10 @@ The lab's product is an order flow where money and stock change hands. The tests
 
 ```mermaid
 flowchart TB
-  E2E["E2E / UI — Playwright, Selenium, Robot (≈ 80 runs incl. browsers)"]
-  CT["Contract — Pact, OpenAPI, JSON Schema"]
-  API["API & integration — REST Assured, Karate, Playwright API, pytest DB/messaging"]
-  UNIT["Unit & component — Vitest (+MSW), pytest NFC, Appium config"]
+  E2E["E2E / UI: Playwright, Selenium, Robot (≈ 80 runs incl. browsers)"]
+  CT["Contract: Pact, OpenAPI, JSON Schema"]
+  API["API & integration: REST Assured, Karate, Playwright API, pytest DB/messaging"]
+  UNIT["Unit & component: Vitest (+MSW), pytest NFC, Appium config"]
   E2E --> CT --> API --> UNIT
 ```
 
@@ -61,8 +61,8 @@ The pyramid is not inverted on purpose: business rules are pinned at unit level,
 | Suite | Database / broker | Payment provider | Network |
 |---|---|---|---|
 | Vitest component (API) | in-memory fakes | stub | none |
-| Vitest + MSW (storefront) | — | — | mocked with MSW |
-| Pact consumer | — | — | Pact mock server |
+| Vitest + MSW (storefront) | - |, | mocked with MSW |
+| Pact consumer | - |, | Pact mock server |
 | Everything on the stack | **real** containers | WireMock (HTTP, real hop) | real |
 | Playwright resilience spec | real | real | single request stubbed with `page.route` |
 | Chaos tests | real, stopped and restarted | WireMock | real |

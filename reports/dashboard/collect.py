@@ -1,7 +1,7 @@
 """Reads the raw outputs of every framework into one normalised model.
 
-Only files produced by real runs are read. A suite with no results is reported as
-"not executed" rather than as zero tests passed.
+Only files produced by real runs are read. A suite with no results is left out of the
+totals and listed as not run, rather than reported as zero tests passed.
 """
 
 from __future__ import annotations
@@ -20,7 +20,6 @@ SUITES: dict[str, tuple[str, str]] = {
     "karate": ("Karate", "API"),
     "playwright-api": ("Playwright API", "API"),
     "contracts": ("OpenAPI + Pact", "Contract"),
-    "playwright": ("Playwright E2E", "Web"),
     "playwright-chromium": ("Playwright - Chromium", "Web"),
     "playwright-firefox": ("Playwright - Firefox", "Web"),
     "playwright-webkit": ("Playwright - WebKit", "Web"),

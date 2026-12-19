@@ -1,4 +1,4 @@
-# 0009 — Visual baselines rendered in a pinned container
+# 0009: Visual baselines rendered in a pinned container
 
 ## Context
 

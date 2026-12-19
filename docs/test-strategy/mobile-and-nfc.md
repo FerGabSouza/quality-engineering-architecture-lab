@@ -5,9 +5,9 @@
 | Test | Needs | Executed in this repository's builds |
 |---|---|---|
 | `nfc/tests/unit`, `nfc/tests/integration` | Python only | Yes (simulated reader) |
-| `nfc/tests/hardware` | USB reader (e.g. ACR122U) + NTAG21x tag, `NFC_READER` | No — skipped without hardware |
+| `nfc/tests/hardware` | USB reader (e.g. ACR122U) + NTAG21x tag, `NFC_READER` | No, skipped without hardware |
 | `mobile/appium/tests/unit` | Python only | Yes |
-| `mobile/appium/tests/device` | Appium 3 server, Android emulator/device, demo APK | No — skipped without Appium; `mobile.yml` is manual and unvalidated |
+| `mobile/appium/tests/device` | Appium 3 server, Android emulator/device, demo APK | No, skipped without Appium; `appium.yml` is manual and unvalidated |
 | iOS | macOS runner, Xcode, simulator build of the demo app | Options prepared (`MOBILE_PLATFORM=ios`), never executed |
 
 ## Running device tests locally

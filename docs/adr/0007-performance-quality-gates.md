@@ -1,4 +1,4 @@
-# 0007 — Open-model load and thresholds as performance quality gates
+# 0007: Open-model load and thresholds as performance quality gates
 
 ## Context
 

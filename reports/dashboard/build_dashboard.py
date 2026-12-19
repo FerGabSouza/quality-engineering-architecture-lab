@@ -14,7 +14,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from collect import collect_evidence, collect_pacts, collect_performance, collect_suites
+from collect import SUITES, collect_evidence, collect_pacts, collect_performance, collect_suites
 
 HISTORY_LIMIT = 60
 
@@ -209,6 +209,10 @@ def render(suites, perf, pacts, evidence, links, history, meta) -> str:
         )
     )
 
+    ran = {s.key for s in suites}
+    not_run = [framework for key, (framework, _) in SUITES.items() if key not in ran]
+    not_run_html = f'<p class="muted">Not run in this build: {esc(", ".join(not_run))}.</p>' if not_run else ""
+
     suite_rows = "".join(
         f"<tr><td>{esc(s.framework)}</td><td>{esc(s.layer)}</td>"
         f'<td class="num">{s.tests or "–"}</td><td class="num">{s.passed}</td><td class="num">{s.failed}</td>'
@@ -290,13 +294,13 @@ def render(suites, perf, pacts, evidence, links, history, meta) -> str:
 <h1>Quality dashboard</h1>
 <p class="meta">Generated {esc(meta["generated"])} · commit <code>{esc(meta["commit"][:12])}</code>{run_link} ·
 <span class="status {state}">{"All executed suites passed" if state == "good" else "Failures present" if executed else "No results"}</span></p>
-<p class="meta">Every number below is read from files produced by the test runs. Suites that did not run show “not executed”.</p>
+<p class="meta">Every number below is read from files produced by the test runs. Suites that did not run in this build are listed under the table, never counted as passed.</p>
 <div class="tiles">{tiles}</div>
 
 <section class="card"><h2>Results by framework</h2>
 <div class="legend"><span><i style="background:var(--good)"></i>Passed</span><span><i style="background:var(--critical)"></i>Failed</span><span><i style="background:var(--neutral)"></i>Skipped</span></div>
 <table><tr><th>Framework</th><th>Layer</th><th class="num">Tests</th><th class="num">Passed</th><th class="num">Failed</th><th class="num">Skipped</th><th class="num">Success</th><th class="num">Time</th><th>Distribution</th></tr>
-{suite_rows}</table></section>
+{suite_rows}</table>{not_run_html}</section>
 
 <section class="card"><h2>Failures</h2>{failure_html}</section>
 

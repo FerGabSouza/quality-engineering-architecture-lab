@@ -1,4 +1,4 @@
-# 0003 — One tool per job, not every tool everywhere
+# 0003: One tool per job, not every tool everywhere
 
 ## Context
 

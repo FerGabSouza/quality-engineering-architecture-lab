@@ -1,4 +1,4 @@
-# 0002 — Public demo apps run as local containers
+# 0002: Public demo apps run as local containers
 
 ## Context
 

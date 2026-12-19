@@ -1,4 +1,4 @@
-# 0010 — Flaky test policy
+# 0010: Flaky test policy
 
 ## Decision
 
