@@ -1,6 +1,5 @@
 package lab.api.client;
 
-import io.qameta.allure.restassured.AllureRestAssured;
 import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.config.HttpClientConfig;
 import io.restassured.config.RestAssuredConfig;
@@ -27,7 +26,7 @@ public final class Specs {
                 .setContentType(ContentType.JSON)
                 .setAccept("application/json")
                 .addHeader("x-request-id", "ra-" + UUID.randomUUID())
-                .addFilter(new AllureRestAssured())
+                .addFilter(new RedactingAllureFilter())
                 .log(LogDetail.URI)
                 .build();
     }
