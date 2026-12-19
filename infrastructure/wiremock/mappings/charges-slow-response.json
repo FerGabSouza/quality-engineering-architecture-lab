@@ -1,0 +1,14 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "POST",
+    "urlPath": "/v1/charges",
+    "bodyPatterns": [{ "matchesJsonPath": "$[?(@.card.number == '4000000000000119')]" }]
+  },
+  "response": {
+    "status": 201,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": { "id": "pay_slow", "status": "approved" },
+    "fixedDelayMilliseconds": 5000
+  }
+}

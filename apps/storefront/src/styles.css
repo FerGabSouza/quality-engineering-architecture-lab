@@ -1,0 +1,99 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #1d2433;
+  background: #f6f7f9;
+}
+body {
+  margin: 0;
+}
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1.5rem;
+  background: #1d2433;
+  color: #fff;
+}
+.topbar h1 {
+  font-size: 1.25rem;
+  margin: 0;
+}
+main {
+  max-width: 960px;
+  margin: 1.5rem auto;
+  padding: 0 1rem;
+}
+form {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 320px;
+}
+input,
+select,
+button {
+  font: inherit;
+  padding: 0.5rem;
+}
+button {
+  background: #0b5cad;
+  color: #fff;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+button.link {
+  background: none;
+  color: #fff;
+  text-decoration: underline;
+}
+.error {
+  color: #a4161a;
+  min-height: 1.25rem;
+}
+#shop-view:not([hidden]) {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 1.5rem;
+}
+.catalog-header {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+.product-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.product-list li {
+  background: #fff;
+  border: 1px solid #d5d9e0;
+  border-radius: 6px;
+  padding: 0.75rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.product-list button:disabled {
+  background: #6b7280;
+  cursor: not-allowed;
+}
+.cart {
+  background: #fff;
+  border: 1px solid #d5d9e0;
+  border-radius: 6px;
+  padding: 1rem;
+  align-self: start;
+}
+.badge {
+  background: #0b5cad;
+  color: #fff;
+  border-radius: 999px;
+  padding: 0 0.5rem;
+  font-size: 0.9rem;
+}
+.summary dt {
+  font-weight: 600;
+}

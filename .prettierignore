@@ -1,0 +1,15 @@
+node_modules
+dist
+reports
+**/target
+**/playwright-report
+**/test-results
+**/allure-results
+**/pacts
+**/*.jmx
+**/*-snapshots
+package-lock.json
+infrastructure/wiremock
+*.md
+*.yml
+*.yaml
