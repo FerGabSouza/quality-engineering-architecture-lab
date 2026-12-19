@@ -28,7 +28,12 @@ run storefront-component npm run test:ci -w apps/storefront
 run nfc bash -c "cd nfc && .venv/bin/pytest -q --junitxml=$RAW/nfc/junit.xml --alluredir=$RAW/nfc/allure-results"
 run mobile bash -c "cd mobile/appium && .venv/bin/pytest -q --junitxml=$RAW/mobile/junit.xml --alluredir=$RAW/mobile/allure-results"
 
-run contracts bash -c "cd contracts && npx vitest run --reporter=default --reporter=junit --outputFile.junit=$RAW/contracts/junit.xml && cp -r pacts $RAW/contracts/"
+# OpenAPI + Pact consumer run on the host. The Pact provider verifier runs in a container
+# so that an HTTP(S) proxy configured on the host cannot intercept calls to localhost.
+run contracts bash -c "cd contracts && npx vitest run tests/openapi tests/pact/consumer --reporter=default --reporter=junit --outputFile.junit=$RAW/contracts/junit-consumer.xml && cp -r pacts $RAW/contracts/"
+run contracts-provider docker run --rm --network host -e PACT_DO_NOT_TRACK=true -v "$ROOT:/repo" -w /repo/contracts \
+  node:22-bookworm-slim npx vitest run tests/pact/provider --reporter=default --reporter=junit \
+  --outputFile.junit=/repo/reports/raw/contracts/junit-provider.xml
 reset_sut
 run rest-assured bash -c "mvn -B -q -pl api/rest-assured test; rc=\$?; mkdir -p $RAW/rest-assured && cp -r api/rest-assured/target/surefire-reports api/rest-assured/target/allure-results $RAW/rest-assured/; exit \$rc"
 run karate bash -c "mvn -B -q -pl api/karate test; rc=\$?; mkdir -p $RAW/karate && cp -r api/karate/target/karate-reports $RAW/karate/; exit \$rc"
@@ -44,7 +49,7 @@ for project in firefox webkit visual; do
 done
 for browser in chrome firefox; do
   port=$([ "$browser" = chrome ] && echo 4444 || echo 4445)
-  run "selenium-$browser" bash -c "SELENIUM_REMOTE_URL=http://localhost:$port APP_BASE_URL=http://shop-api:3000 mvn -B -q -pl web/selenium test -Dbrowser=$browser; rc=\$?; mkdir -p $RAW/selenium-$browser && cp -r web/selenium/target/surefire-reports $RAW/selenium-$browser/; exit \$rc"
+  run "selenium-$browser" bash -c "rm -rf web/selenium/target/surefire-reports; SELENIUM_REMOTE_URL=http://localhost:$port APP_BASE_URL=http://shop-api:3000 mvn -B -q -pl web/selenium test -Dbrowser=$browser; rc=\$?; mkdir -p $RAW/selenium-$browser && cp -r web/selenium/target/surefire-reports $RAW/selenium-$browser/; exit \$rc"
 done
 run robot web/robot-framework/.venv/bin/robot --outputdir "$RAW/robot" --xunit xunit.xml \
   --listener "allure_robotframework:$RAW/robot/allure-results" web/robot-framework/tests
