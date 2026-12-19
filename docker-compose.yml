@@ -39,7 +39,7 @@ services:
       test: ['CMD', 'rabbitmq-diagnostics', '-q', 'ping']
 
   payment-gateway:
-    image: wiremock/wiremock:3.13.1
+    image: wiremock/wiremock:3.13.3-1
     command: ['--global-response-templating', '--disable-banner', '--async-response-enabled=true']
     volumes:
       - ./infrastructure/wiremock:/home/wiremock:ro
