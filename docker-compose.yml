@@ -117,3 +117,19 @@ services:
     environment:
       SE_NODE_MAX_SESSIONS: '4'
       SE_NODE_OVERRIDE_MAX_SESSIONS: 'true'
+
+  # Local secrets vault (OpenBao, the open-source fork of HashiCorp Vault, same API and CLI).
+  # Dev mode keeps data in memory: run scripts/secrets/vault.sh seed after every start.
+  vault:
+    image: openbao/openbao:2.4.4
+    profiles: [vault]
+    command: ['server', '-dev', '-dev-listen-address=0.0.0.0:8200']
+    ports: ['8200:8200']
+    environment:
+      BAO_DEV_ROOT_TOKEN_ID: ${VAULT_DEV_TOKEN:-lab-root-token}
+      BAO_ADDR: http://127.0.0.1:8200
+    healthcheck:
+      test: ['CMD', 'bao', 'status']
+      interval: 3s
+      timeout: 3s
+      retries: 20
