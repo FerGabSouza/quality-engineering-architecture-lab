@@ -3,13 +3,18 @@ import { expect, test, PASSWORD } from '../../fixtures/test.js';
 
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 
-async function scan(page: import('@playwright/test').Page, testInfo: import('@playwright/test').TestInfo) {
+async function scan(
+  page: import('@playwright/test').Page,
+  testInfo: import('@playwright/test').TestInfo,
+) {
   const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
   await testInfo.attach('axe-results.json', {
     body: JSON.stringify(results.violations, null, 2),
     contentType: 'application/json',
   });
-  return results.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
+  return results.violations.map(
+    (v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+  );
 }
 
 test.describe('WCAG 2.1 AA', () => {
@@ -30,7 +35,11 @@ test.describe('WCAG 2.1 AA', () => {
     expect(await scan(page, testInfo)).toEqual([]);
   });
 
-  test('order confirmation has no violations', async ({ signedIn, confirmationPage, page }, testInfo) => {
+  test('order confirmation has no violations', async ({
+    signedIn,
+    confirmationPage,
+    page,
+  }, testInfo) => {
     await signedIn.add('USB-C Cable 2m');
     await signedIn.checkout('4111111111111111');
     await expect(confirmationPage.heading).toBeVisible();

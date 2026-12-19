@@ -164,7 +164,9 @@ def _validate_tnf(tnf: Tnf, record_type: bytes, record_id: bytes, payload: bytes
 
 def _expect_well_known(record: Record, record_type: bytes) -> None:
     if record.tnf is not Tnf.WELL_KNOWN or record.type != record_type:
-        raise UnsupportedFormatError(f"expected well-known {record_type!r} record, got {record.tnf.name} {record.type!r}")
+        raise UnsupportedFormatError(
+            f"expected well-known {record_type!r} record, got {record.tnf.name} {record.type!r}"
+        )
 
 
 def _take(data: bytes, offset: int, size: int) -> bytes:

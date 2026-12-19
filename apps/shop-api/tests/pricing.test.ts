@@ -8,7 +8,11 @@ import {
 
 describe('calculateTotals', () => {
   it.each([
-    { label: 'one cent below threshold', subtotal: FREE_SHIPPING_THRESHOLD_CENTS - 1, shipping: FLAT_SHIPPING_CENTS },
+    {
+      label: 'one cent below threshold',
+      subtotal: FREE_SHIPPING_THRESHOLD_CENTS - 1,
+      shipping: FLAT_SHIPPING_CENTS,
+    },
     { label: 'exactly at threshold', subtotal: FREE_SHIPPING_THRESHOLD_CENTS, shipping: 0 },
     { label: 'above threshold', subtotal: FREE_SHIPPING_THRESHOLD_CENTS + 1, shipping: 0 },
   ])('charges shipping $shipping when subtotal is $label', ({ subtotal, shipping }) => {

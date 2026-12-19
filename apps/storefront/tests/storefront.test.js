@@ -38,7 +38,9 @@ describe('storefront UI with mocked API (MSW)', () => {
 
   it('completes checkout and renders the confirmation', async () => {
     await signIn();
-    (await findAllByRole(document.body, 'button', { name: 'Add USB-C Cable 2m to cart' }))[0].click();
+    (
+      await findAllByRole(document.body, 'button', { name: 'Add USB-C Cable 2m to cart' })
+    )[0].click();
     document.querySelector('#card-number').value = '4111 1111 1111 1111';
     getByRole(document.body, 'button', { name: 'Place order' }).click();
 
@@ -50,12 +52,18 @@ describe('storefront UI with mocked API (MSW)', () => {
   it.each([
     [402, 'payment-declined', 'Your card was declined. Try another card.'],
     [502, 'payment-gateway-unavailable', 'Payments are temporarily unavailable. Please try again.'],
-    [504, 'payment-gateway-timeout', 'The payment provider took too long to answer. You were not charged.'],
+    [
+      504,
+      'payment-gateway-timeout',
+      'The payment provider took too long to answer. You were not charged.',
+    ],
     [409, 'out-of-stock', 'Some items are no longer available in the requested quantity.'],
   ])('maps HTTP %i (%s) to a user message and keeps the cart', async (status, type, message) => {
     server.use(http.post(`${BASE_URL}/orders`, () => problem(status, type)));
     await signIn();
-    (await findAllByRole(document.body, 'button', { name: 'Add USB-C Cable 2m to cart' }))[0].click();
+    (
+      await findAllByRole(document.body, 'button', { name: 'Add USB-C Cable 2m to cart' })
+    )[0].click();
     document.querySelector('#card-number').value = '4000000000000002';
     getByRole(document.body, 'button', { name: 'Place order' }).click();
 
@@ -71,7 +79,9 @@ describe('storefront UI with mocked API (MSW)', () => {
       }),
     );
     await signIn();
-    (await findAllByRole(document.body, 'button', { name: 'Add USB-C Cable 2m to cart' }))[0].click();
+    (
+      await findAllByRole(document.body, 'button', { name: 'Add USB-C Cable 2m to cart' })
+    )[0].click();
     document.querySelector('#card-number').value = '4111111111111111';
     const button = getByRole(document.body, 'button', { name: 'Place order' });
     button.click();

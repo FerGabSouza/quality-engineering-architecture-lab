@@ -84,9 +84,13 @@ export function mountStorefront(root = document, api = createApiClient()) {
     const button = $('[data-test="checkout-button"]');
     button.disabled = true;
     try {
-      const order = await api.placeOrder(cart.toOrderItems(), $('#card-number').value.replace(/\s/g, ''));
+      const order = await api.placeOrder(
+        cart.toOrderItems(),
+        $('#card-number').value.replace(/\s/g, ''),
+      );
       $('#order-id').textContent = order.id;
-      $('#order-shipping').textContent = order.shippingCents === 0 ? 'Free' : formatBRL(order.shippingCents);
+      $('#order-shipping').textContent =
+        order.shippingCents === 0 ? 'Free' : formatBRL(order.shippingCents);
       $('#order-total').textContent = formatBRL(order.totalCents);
       cart.clear();
       renderCart();

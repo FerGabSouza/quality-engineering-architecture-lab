@@ -1,8 +1,40 @@
 [
-  { "name": "approved", "cardNumber": "4111111111111111", "expectedStatus": 201, "problemType": null },
-  { "name": "insufficient funds", "cardNumber": "4000000000000002", "expectedStatus": 402, "problemType": "payment-declined", "reason": "insufficient_funds" },
-  { "name": "expired card", "cardNumber": "4000000000000069", "expectedStatus": 402, "problemType": "payment-declined", "reason": "expired_card" },
-  { "name": "gateway server error", "cardNumber": "4000000000000500", "expectedStatus": 502, "problemType": "payment-gateway-unavailable" },
-  { "name": "gateway connection reset", "cardNumber": "4000000000000341", "expectedStatus": 502, "problemType": "payment-gateway-unavailable" },
-  { "name": "gateway timeout", "cardNumber": "4000000000000119", "expectedStatus": 504, "problemType": "payment-gateway-timeout" }
+  {
+    "name": "approved",
+    "cardNumber": "4111111111111111",
+    "expectedStatus": 201,
+    "problemType": null
+  },
+  {
+    "name": "insufficient funds",
+    "cardNumber": "4000000000000002",
+    "expectedStatus": 402,
+    "problemType": "payment-declined",
+    "reason": "insufficient_funds"
+  },
+  {
+    "name": "expired card",
+    "cardNumber": "4000000000000069",
+    "expectedStatus": 402,
+    "problemType": "payment-declined",
+    "reason": "expired_card"
+  },
+  {
+    "name": "gateway server error",
+    "cardNumber": "4000000000000500",
+    "expectedStatus": 502,
+    "problemType": "payment-gateway-unavailable"
+  },
+  {
+    "name": "gateway connection reset",
+    "cardNumber": "4000000000000341",
+    "expectedStatus": 502,
+    "problemType": "payment-gateway-unavailable"
+  },
+  {
+    "name": "gateway timeout",
+    "cardNumber": "4000000000000119",
+    "expectedStatus": 504,
+    "problemType": "payment-gateway-timeout"
+  }
 ]

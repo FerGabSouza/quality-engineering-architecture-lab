@@ -15,9 +15,9 @@ from lab_mobile.deep_links import open_deep_link
 from lab_mobile.screens.catalog import ProductScreen
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "nfc"))
-from lab_nfc.ndef import encode_message, uri_record  # noqa: E402
-from lab_nfc.reader import SimulatedReader, SimulatedTag, TagService  # noqa: E402
-from lab_nfc.type2 import build_memory  # noqa: E402
+from lab_nfc.ndef import encode_message, uri_record
+from lab_nfc.reader import SimulatedReader, SimulatedTag, TagService
+from lab_nfc.type2 import build_memory
 
 pytestmark = [pytest.mark.device, allure.feature("NFC to mobile handoff")]
 

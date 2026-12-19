@@ -93,7 +93,10 @@ describe('storefront -> shop-api', () => {
       .uponReceiving('an order paid with an approved card')
       .withRequest('POST', '/orders', (builder) =>
         builder
-          .headers({ authorization: regex('^Bearer .+$', 'Bearer token'), 'content-type': 'application/json' })
+          .headers({
+            authorization: regex('^Bearer .+$', 'Bearer token'),
+            'content-type': 'application/json',
+          })
           .jsonBody({
             items: eachLike({ productId: integer(6), quantity: integer(2) }),
             payment: { cardNumber: '4111111111111111' },
@@ -134,7 +137,9 @@ describe('storefront -> shop-api', () => {
       .executeTest(async (server) => {
         const api = createApiClient({ baseUrl: server.url });
         api.setToken('token');
-        await expect(api.placeOrder([{ productId: 6, quantity: 1 }], '4000000000000002')).rejects.toMatchObject({
+        await expect(
+          api.placeOrder([{ productId: 6, quantity: 1 }], '4000000000000002'),
+        ).rejects.toMatchObject({
           status: 402,
           problemType: 'payment-declined',
         });
@@ -159,7 +164,9 @@ describe('storefront -> shop-api', () => {
       .executeTest(async (server) => {
         const api = createApiClient({ baseUrl: server.url });
         api.setToken('token');
-        await expect(api.placeOrder([{ productId: 8, quantity: 1 }], '4111111111111111')).rejects.toMatchObject({
+        await expect(
+          api.placeOrder([{ productId: 8, quantity: 1 }], '4111111111111111'),
+        ).rejects.toMatchObject({
           problemType: 'out-of-stock',
         });
       });

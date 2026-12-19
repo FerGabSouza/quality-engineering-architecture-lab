@@ -1,6 +1,12 @@
 import pg from 'pg';
 import { problems } from '../domain/errors.js';
-import type { HealthCheck, Order, OrderRepository, Product, ProductRepository } from '../domain/types.js';
+import type {
+  HealthCheck,
+  Order,
+  OrderRepository,
+  Product,
+  ProductRepository,
+} from '../domain/types.js';
 import { SEED_PRODUCTS } from './seed.js';
 
 const SCHEMA = `
@@ -86,15 +92,18 @@ export class PostgresStore implements ProductRepository, OrderRepository, Health
 
   async list(category?: string): Promise<Product[]> {
     const { rows } = category
-      ? await this.pool.query<ProductRow>('SELECT * FROM products WHERE category = $1 ORDER BY id', [
-          category,
-        ])
+      ? await this.pool.query<ProductRow>(
+          'SELECT * FROM products WHERE category = $1 ORDER BY id',
+          [category],
+        )
       : await this.pool.query<ProductRow>('SELECT * FROM products ORDER BY id');
     return rows.map(toProduct);
   }
 
   async findById(id: number): Promise<Product | undefined> {
-    const { rows } = await this.pool.query<ProductRow>('SELECT * FROM products WHERE id = $1', [id]);
+    const { rows } = await this.pool.query<ProductRow>('SELECT * FROM products WHERE id = $1', [
+      id,
+    ]);
     return rows[0] ? toProduct(rows[0]) : undefined;
   }
 

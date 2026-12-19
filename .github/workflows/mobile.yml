@@ -1,0 +1,53 @@
+name: Mobile (Android emulator)
+
+# Manual only: emulator boots take several minutes and the job has not been validated
+# on GitHub-hosted runners yet. See docs/test-strategy/mobile-and-nfc.md.
+on:
+  workflow_dispatch:
+    inputs:
+      api-level:
+        default: '34'
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+          cache: pip
+      - name: Install Appium and test dependencies
+        run: |
+          npm install -g appium@3
+          appium driver install uiautomator2
+          pip install -r mobile/appium/requirements.txt -r nfc/requirements.txt
+          mobile/appium/scripts/download-demo-app.sh
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ inputs.api-level }}
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: |
+            appium --log appium.log &
+            sleep 10
+            cd mobile/appium && pytest --junitxml=../../reports/raw/mobile-device/junit.xml
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: results-mobile-device
+          path: |
+            reports/raw
+            appium.log

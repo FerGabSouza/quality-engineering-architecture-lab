@@ -30,7 +30,9 @@ class NfcpyReader:
         from lab_nfc.errors import TagTimeoutError
 
         started = time.monotonic()
-        tag = self.clf.connect(rdwr={"on-connect": lambda tag: False}, terminate=lambda: time.monotonic() - started > timeout)
+        tag = self.clf.connect(
+            rdwr={"on-connect": lambda tag: False}, terminate=lambda: time.monotonic() - started > timeout
+        )
         if tag is None:
             raise TagTimeoutError("no tag presented")
         # Type 2 READ returns 16 bytes (4 pages) per command.

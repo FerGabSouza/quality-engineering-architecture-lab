@@ -1,6 +1,11 @@
 [
   { "username": "standard_user", "canLogin": true },
   { "username": "bulk_buyer", "canLogin": true },
-  { "username": "locked_out_user", "canLogin": false, "problemType": "user-locked-out", "status": 403 },
+  {
+    "username": "locked_out_user",
+    "canLogin": false,
+    "problemType": "user-locked-out",
+    "status": 403
+  },
   { "username": "unknown_user", "canLogin": false, "problemType": "unauthorized", "status": 401 }
 ]

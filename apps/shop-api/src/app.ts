@@ -7,7 +7,12 @@ import { z } from 'zod';
 import type { TokenService } from './domain/auth.js';
 import { DomainError, problems } from './domain/errors.js';
 import type { OrderService } from './domain/order-service.js';
-import type { EventStore, HealthCheck, OrderRepository, ProductRepository } from './domain/types.js';
+import type {
+  EventStore,
+  HealthCheck,
+  OrderRepository,
+  ProductRepository,
+} from './domain/types.js';
 
 export interface TestControls {
   reset(): Promise<void>;
@@ -39,7 +44,9 @@ const orderRequest = z.object({
     )
     .min(1)
     .max(20),
-  payment: z.object({ cardNumber: z.string().regex(/^\d{12,19}$/, 'cardNumber must be 12-19 digits') }),
+  payment: z.object({
+    cardNumber: z.string().regex(/^\d{12,19}$/, 'cardNumber must be 12-19 digits'),
+  }),
 });
 
 function parse<T>(schema: z.ZodType<T>, body: unknown): T {
@@ -80,12 +87,15 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
     }
     const status = (error as { statusCode?: number }).statusCode;
     if (status && status < 500) {
-      return reply.status(status).type('application/problem+json').send({
-        type: 'https://lab.local/problems/bad-request',
-        title: (error as Error).message,
-        status,
-        instance: request.url,
-      });
+      return reply
+        .status(status)
+        .type('application/problem+json')
+        .send({
+          type: 'https://lab.local/problems/bad-request',
+          title: (error as Error).message,
+          status,
+          instance: request.url,
+        });
     }
     request.log.error({ err: error }, 'unhandled error');
     return reply.status(500).type('application/problem+json').send({

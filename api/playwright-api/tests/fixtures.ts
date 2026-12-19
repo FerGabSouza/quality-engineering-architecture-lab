@@ -34,7 +34,9 @@ export class ShopClient {
   }
 
   async setStock(productId: number, stock: number) {
-    const response = await this.request.put(`/__test/products/${productId}/stock`, { data: { stock } });
+    const response = await this.request.put(`/__test/products/${productId}/stock`, {
+      data: { stock },
+    });
     expect(response.status()).toBe(204);
   }
 }

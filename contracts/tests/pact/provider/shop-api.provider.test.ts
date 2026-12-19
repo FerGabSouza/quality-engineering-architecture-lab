@@ -42,7 +42,11 @@ describe('shop-api provider verification', () => {
         'the customer is authenticated': async () => undefined,
       },
       // The consumer cannot know a real token; the verifier swaps in one issued by the provider.
-      requestFilter: (req, _res, next) => {
+      requestFilter: (
+        req: { headers: Record<string, string | string[] | undefined> },
+        _res: unknown,
+        next: () => void,
+      ) => {
         if (req.headers.authorization) req.headers.authorization = `Bearer ${token}`;
         next();
       },

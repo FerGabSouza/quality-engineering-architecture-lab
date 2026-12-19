@@ -6,7 +6,7 @@ import { SCHEMA_DIR, SPEC_PATH, buildJsonSchemas, fileNameFor } from '../../supp
 
 describe('OpenAPI document', () => {
   it('is a valid OpenAPI 3.1 document with resolvable references', async () => {
-    const api = await SwaggerParser.validate(SPEC_PATH);
+    const api = (await SwaggerParser.validate(SPEC_PATH)) as { openapi?: string };
     expect(api.openapi).toBe('3.1.0');
   });
 
@@ -19,7 +19,10 @@ describe('OpenAPI document', () => {
       for (const [method, operation] of Object.entries(operations)) {
         for (const [status, response] of Object.entries(operation.responses)) {
           const isError = Number(status) >= 400 && path !== '/health';
-          if (isError && !Object.keys(response.content ?? {}).includes('application/problem+json')) {
+          if (
+            isError &&
+            !Object.keys(response.content ?? {}).includes('application/problem+json')
+          ) {
             offenders.push(`${method.toUpperCase()} ${path} ${status}`);
           }
         }

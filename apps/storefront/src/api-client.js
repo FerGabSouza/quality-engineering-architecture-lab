@@ -23,7 +23,8 @@ export function createApiClient({ baseUrl = '', fetchImpl = (...args) => fetch(.
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
     });
-    const payload = response.status === 204 ? undefined : await response.json().catch(() => undefined);
+    const payload =
+      response.status === 204 ? undefined : await response.json().catch(() => undefined);
     if (!response.ok) throw new ApiError(response.status, payload);
     return payload;
   }
@@ -45,7 +46,11 @@ export function createApiClient({ baseUrl = '', fetchImpl = (...args) => fetch(.
       return request(`/products/${id}`);
     },
     placeOrder(items, cardNumber) {
-      return request('/orders', { method: 'POST', body: { items, payment: { cardNumber } }, auth: true });
+      return request('/orders', {
+        method: 'POST',
+        body: { items, payment: { cardNumber } },
+        auth: true,
+      });
     },
     getOrder(id) {
       return request(`/orders/${id}`, { auth: true });

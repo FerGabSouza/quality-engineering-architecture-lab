@@ -1,3 +1,5 @@
+import contextlib
+
 import allure
 import ndef as oracle
 import pytest
@@ -42,7 +44,8 @@ class TestMessageStructure:
         data = encode_message([uri_record("https://a.example"), text_record("label")])
         records = parse_message(data)
         assert [r.type for r in records] == [b"U", b"T"]
-        assert data[0] & 0x80 and not data[0] & 0x40
+        assert data[0] & 0x80  # MB on the first record
+        assert not data[0] & 0x40  # ME not on the first record
 
     def test_long_payload_uses_four_byte_length(self):
         record = Record(Tnf.MEDIA, b"application/octet-stream", bytes(300))
@@ -68,8 +71,16 @@ class TestInvalidInput:
             (bytes.fromhex("d0010000") + b"U", "empty record"),
             (bytes.fromhex("d1000100") + b"x", "requires a type"),
         ],
-        ids=["empty", "truncated", "trailing bytes", "missing ME", "missing MB", "reserved TNF", "empty with type",
-             "well-known without type"],
+        ids=[
+            "empty",
+            "truncated",
+            "trailing bytes",
+            "missing ME",
+            "missing MB",
+            "reserved TNF",
+            "empty with type",
+            "well-known without type",
+        ],
     )
     def test_rejects_malformed_messages(self, data, reason):
         with pytest.raises(NdefFormatError, match=reason):
@@ -109,7 +120,5 @@ class TestProperties:
 
     @given(st.binary(max_size=64))
     def test_parser_never_raises_unexpected_exceptions(self, data):
-        try:
+        with contextlib.suppress(NdefFormatError, UnsupportedFormatError):
             parse_message(data)
-        except (NdefFormatError, UnsupportedFormatError):
-            pass

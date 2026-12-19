@@ -13,3 +13,4 @@ infrastructure/wiremock
 *.md
 *.yml
 *.yaml
+contracts/json-schema

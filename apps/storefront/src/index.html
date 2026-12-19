@@ -22,7 +22,13 @@
           <label for="username">Username</label>
           <input id="username" name="username" autocomplete="username" required />
           <label for="password">Password</label>
-          <input id="password" name="password" type="password" autocomplete="current-password" required />
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            required
+          />
           <button type="submit" data-test="login-button">Sign in</button>
           <p id="login-error" class="error" role="alert"></p>
         </form>
@@ -41,12 +47,20 @@
         <ul id="product-list" class="product-list" aria-live="polite"></ul>
 
         <aside aria-labelledby="cart-title" class="cart">
-          <h2 id="cart-title">Cart <span id="cart-count" class="badge" data-test="cart-count">0</span></h2>
+          <h2 id="cart-title">
+            Cart <span id="cart-count" class="badge" data-test="cart-count">0</span>
+          </h2>
           <ul id="cart-lines"></ul>
           <p>Subtotal: <strong id="cart-subtotal" data-test="cart-subtotal">R$ 0,00</strong></p>
           <form id="checkout-form" novalidate>
             <label for="card-number">Card number</label>
-            <input id="card-number" name="cardNumber" inputmode="numeric" autocomplete="cc-number" required />
+            <input
+              id="card-number"
+              name="cardNumber"
+              inputmode="numeric"
+              autocomplete="cc-number"
+              required
+            />
             <button type="submit" data-test="checkout-button">Place order</button>
           </form>
           <p id="checkout-error" class="error" role="alert"></p>

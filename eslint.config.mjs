@@ -13,6 +13,8 @@ export default tseslint.config(
       '**/test-results/**',
       '**/allure-results/**',
       '**/.venv/**',
+      // Karate config runs in GraalJS with its own globals (karate, java).
+      'api/karate/**',
     ],
   },
   js.configs.recommended,
@@ -24,7 +26,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['apps/storefront/src/**/*.js'],
+    files: ['apps/storefront/src/**/*.js', 'apps/storefront/tests/**/*.js'],
     languageOptions: { globals: { ...globals.browser } },
   },
   {

@@ -24,7 +24,9 @@ export function calculateTotals(lines: PricedLine[]): OrderTotals {
   const subtotalCents = lines.reduce((sum, line) => sum + line.unitPriceCents * line.quantity, 0);
   const units = lines.reduce((sum, line) => sum + line.quantity, 0);
   const discountCents =
-    units >= BULK_DISCOUNT_MIN_UNITS ? Math.round((subtotalCents * BULK_DISCOUNT_PERCENT) / 100) : 0;
+    units >= BULK_DISCOUNT_MIN_UNITS
+      ? Math.round((subtotalCents * BULK_DISCOUNT_PERCENT) / 100)
+      : 0;
   const discounted = subtotalCents - discountCents;
   const shippingCents = discounted >= FREE_SHIPPING_THRESHOLD_CENTS ? 0 : FLAT_SHIPPING_CENTS;
   return { subtotalCents, discountCents, shippingCents, totalCents: discounted + shippingCents };

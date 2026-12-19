@@ -28,7 +28,9 @@ export const test = base.extend<Fixtures>({
   sut: async ({ request }, use) => {
     await use({
       async setStock(productId, stock) {
-        const response = await request.put(`/__test/products/${productId}/stock`, { data: { stock } });
+        const response = await request.put(`/__test/products/${productId}/stock`, {
+          data: { stock },
+        });
         expect(response.status()).toBe(204);
       },
     });

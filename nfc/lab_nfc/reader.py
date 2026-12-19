@@ -56,8 +56,14 @@ class SimulatedReader:
 class TagService:
     """Reads a product link from a tag with a bounded retry for transient RF errors."""
 
-    def __init__(self, reader: TagReader, attempts: int = 3, timeout: float = 1.0, backoff: float = 0.05,
-                 sleep: Callable[[float], None] = time.sleep) -> None:
+    def __init__(
+        self,
+        reader: TagReader,
+        attempts: int = 3,
+        timeout: float = 1.0,
+        backoff: float = 0.05,
+        sleep: Callable[[float], None] = time.sleep,
+    ) -> None:
         self.reader = reader
         self.attempts = attempts
         self.timeout = timeout

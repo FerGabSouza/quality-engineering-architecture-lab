@@ -3,9 +3,30 @@ import { http, HttpResponse } from 'msw';
 export const BASE_URL = 'http://shop.test';
 
 export const products = [
-  { id: 1, sku: 'BKP-001', name: 'Trail Backpack 30L', category: 'outdoor', priceCents: 18990, stock: 2 },
-  { id: 6, sku: 'CBL-006', name: 'USB-C Cable 2m', category: 'electronics', priceCents: 2990, stock: 500 },
-  { id: 8, sku: 'MUG-008', name: 'Enamel Camping Mug', category: 'outdoor', priceCents: 2490, stock: 0 },
+  {
+    id: 1,
+    sku: 'BKP-001',
+    name: 'Trail Backpack 30L',
+    category: 'outdoor',
+    priceCents: 18990,
+    stock: 2,
+  },
+  {
+    id: 6,
+    sku: 'CBL-006',
+    name: 'USB-C Cable 2m',
+    category: 'electronics',
+    priceCents: 2990,
+    stock: 500,
+  },
+  {
+    id: 8,
+    sku: 'MUG-008',
+    name: 'Enamel Camping Mug',
+    category: 'outdoor',
+    priceCents: 2490,
+    stock: 0,
+  },
 ];
 
 export const problem = (status, type) =>
@@ -23,10 +44,13 @@ export const handlers = [
   }),
   http.get(`${BASE_URL}/products`, ({ request }) => {
     const category = new URL(request.url).searchParams.get('category');
-    return HttpResponse.json({ items: products.filter((p) => !category || p.category === category) });
+    return HttpResponse.json({
+      items: products.filter((p) => !category || p.category === category),
+    });
   }),
   http.post(`${BASE_URL}/orders`, async ({ request }) => {
-    if (request.headers.get('authorization') !== 'Bearer token-123') return problem(401, 'unauthorized');
+    if (request.headers.get('authorization') !== 'Bearer token-123')
+      return problem(401, 'unauthorized');
     const body = await request.json();
     return HttpResponse.json(
       {

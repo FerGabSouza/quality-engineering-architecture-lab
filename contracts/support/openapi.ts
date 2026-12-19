@@ -12,7 +12,14 @@ export function loadSpec(): JsonObject {
 }
 
 /** Components exported for JVM suites (REST Assured uses a draft-04 validator). */
-export const EXPORTED = ['Product', 'ProductList', 'Order', 'OrderEvent', 'Problem', 'Health'] as const;
+export const EXPORTED = [
+  'Product',
+  'ProductList',
+  'Order',
+  'OrderEvent',
+  'Problem',
+  'Health',
+] as const;
 
 function inline(node: unknown, components: JsonObject): unknown {
   if (Array.isArray(node)) return node.map((child) => inline(child, components));
@@ -22,7 +29,9 @@ function inline(node: unknown, components: JsonObject): unknown {
       const name = object.$ref.replace('#/components/schemas/', '');
       return inline(components[name], components);
     }
-    return Object.fromEntries(Object.entries(object).map(([key, value]) => [key, inline(value, components)]));
+    return Object.fromEntries(
+      Object.entries(object).map(([key, value]) => [key, inline(value, components)]),
+    );
   }
   return node;
 }
