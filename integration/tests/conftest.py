@@ -25,7 +25,9 @@ def mongo():
 
 @pytest.fixture
 def rabbit_channel():
-    connection = pika.BlockingConnection(pika.URLParameters(SETTINGS.rabbit_url))  # simple and sufficient for short-lived test publishers
+    connection = pika.BlockingConnection(
+        pika.URLParameters(SETTINGS.rabbit_url)
+    )  # simple and sufficient for short-lived test publishers
     channel = connection.channel()
     yield channel
     connection.close()

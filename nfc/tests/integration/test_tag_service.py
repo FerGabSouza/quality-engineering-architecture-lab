@@ -4,7 +4,13 @@ including transient RF failures, timeouts and a disabled reader."""
 import allure
 import pytest
 
-from lab_nfc.errors import InvalidPayloadError, ReaderUnavailableError, TagReadError, TagTimeoutError, UnsupportedFormatError
+from lab_nfc.errors import (
+    InvalidPayloadError,
+    ReaderUnavailableError,
+    TagReadError,
+    TagTimeoutError,
+    UnsupportedFormatError,
+)
 from lab_nfc.ndef import encode_message, text_record, uri_record
 from lab_nfc.reader import SimulatedReader, SimulatedTag, TagService
 from lab_nfc.type2 import build_memory

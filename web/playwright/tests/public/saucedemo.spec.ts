@@ -25,6 +25,8 @@ test.describe('SauceDemo public smoke', () => {
     await page.locator('[data-test="postalCode"]').fill('01000-000');
     await page.locator('[data-test="continue"]').click();
     await page.locator('[data-test="finish"]').click();
-    await expect(page.locator('[data-test="complete-header"]')).toHaveText('Thank you for your order!');
+    await expect(page.locator('[data-test="complete-header"]')).toHaveText(
+      'Thank you for your order!',
+    );
   });
 });

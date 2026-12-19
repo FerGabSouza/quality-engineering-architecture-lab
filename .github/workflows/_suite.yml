@@ -1,0 +1,76 @@
+# Reusable job for any suite: sets up the toolchain, optionally starts the stack,
+# runs one command and publishes its raw results for the quality dashboard.
+name: suite
+
+on:
+  workflow_call:
+    inputs:
+      name:
+        description: Suite id; also the artifact name (results-<name>)
+        type: string
+        required: true
+      run:
+        description: Command to execute from the repository root
+        type: string
+        required: true
+      node:
+        type: boolean
+        default: false
+      java:
+        type: boolean
+        default: false
+      python-requirements:
+        description: Requirement files; enables Python when not empty
+        type: string
+        default: ''
+      stack:
+        description: Start docker compose before running
+        type: boolean
+        default: false
+      stack-profiles:
+        type: string
+        default: ''
+      results-path:
+        description: Paths uploaded as the results artifact
+        type: string
+        default: reports/raw
+      timeout-minutes:
+        type: number
+        default: 20
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    name: ${{ inputs.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+    env:
+      CI: 'true'
+      LAB_USER_PASSWORD: ${{ secrets.LAB_USER_PASSWORD || 'lab-password' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-toolchain
+        with:
+          node: ${{ inputs.node }}
+          java: ${{ inputs.java }}
+          python: ${{ inputs.python-requirements != '' }}
+          python-requirements: ${{ inputs.python-requirements }}
+      - if: inputs.stack
+        uses: ./.github/actions/start-stack
+        with:
+          profiles: ${{ inputs.stack-profiles }}
+      - name: Run ${{ inputs.name }}
+        run: ${{ inputs.run }}
+      - name: Collect service logs on failure
+        if: failure() && inputs.stack
+        run: docker compose logs --no-color > reports/raw/compose-${{ inputs.name }}.log 2>&1 || true
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: results-${{ inputs.name }}
+          path: ${{ inputs.results-path }}
+          retention-days: 14
+          if-no-files-found: warn

@@ -32,8 +32,17 @@ export default defineConfig({
     { name: 'chromium', testDir: './tests/e2e', use: { ...devices['Desktop Chrome'] } },
     { name: 'firefox', testDir: './tests/e2e', use: { ...devices['Desktop Firefox'] } },
     { name: 'webkit', testDir: './tests/e2e', use: { ...devices['Desktop Safari'] } },
-    { name: 'mobile-chrome', testDir: './tests/e2e', grep: /@smoke/, use: { ...devices['Pixel 7'] } },
-    { name: 'accessibility', testDir: './tests/accessibility', use: { ...devices['Desktop Chrome'] } },
+    {
+      name: 'mobile-chrome',
+      testDir: './tests/e2e',
+      grep: /@smoke/,
+      use: { ...devices['Pixel 7'] },
+    },
+    {
+      name: 'accessibility',
+      testDir: './tests/accessibility',
+      use: { ...devices['Desktop Chrome'] },
+    },
     {
       name: 'visual',
       testDir: './tests/visual',

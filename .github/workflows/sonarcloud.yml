@@ -1,0 +1,36 @@
+name: SonarCloud
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  sonar:
+    name: SonarCloud analysis
+    runs-on: ubuntu-24.04
+    # Forks and repositories without the secret skip the analysis instead of failing.
+    if: ${{ github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup-toolchain
+        with:
+          node: 'true'
+      - name: Coverage for the system under test and storefront
+        run: |
+          npx vitest run --root apps/shop-api --coverage.enabled --coverage.provider=v8 --coverage.reporter=lcov --coverage.reportsDirectory=coverage
+          npx vitest run --root apps/storefront --coverage.enabled --coverage.provider=v8 --coverage.reporter=lcov --coverage.reportsDirectory=coverage
+      - name: Scan
+        if: env.SONAR_TOKEN != ''
+        uses: SonarSource/sonarqube-scan-action@v9
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      - if: env.SONAR_TOKEN == ''
+        run: echo "::notice::SONAR_TOKEN is not configured; SonarCloud analysis skipped."
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

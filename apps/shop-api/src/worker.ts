@@ -10,7 +10,9 @@ import { AUDIT_QUEUE, assertTopology } from './messaging/rabbitmq.js';
  */
 const config = loadConfig();
 const log = (level: string, msg: string, extra: object = {}) =>
-  console.log(JSON.stringify({ level, time: new Date().toISOString(), service: 'worker', msg, ...extra }));
+  console.log(
+    JSON.stringify({ level, time: new Date().toISOString(), service: 'worker', msg, ...extra }),
+  );
 
 const store = await MongoEventStore.connect(config.MONGO_URL, config.MONGO_DB);
 const connection = await amqp.connect(config.RABBITMQ_URL);

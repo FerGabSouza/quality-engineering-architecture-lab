@@ -11,7 +11,9 @@ test.describe('orders API', () => {
     // Product 5 is reserved for this test (see test-data/README.md).
     await customer.setStock(5, 5);
 
-    const responses = await Promise.all(Array.from({ length: 12 }, () => customer.placeOrder(order(5))));
+    const responses = await Promise.all(
+      Array.from({ length: 12 }, () => customer.placeOrder(order(5))),
+    );
     const statuses = responses.map((response) => response.status()).sort();
 
     expect(statuses.filter((status) => status === 201)).toHaveLength(5);
@@ -25,7 +27,9 @@ test.describe('orders API', () => {
     expect(response.headers()['x-request-id']).toBe('trace-abc-123');
   });
 
-  test('responds within the payment timeout budget when the gateway hangs', async ({ customer }) => {
+  test('responds within the payment timeout budget when the gateway hangs', async ({
+    customer,
+  }) => {
     const started = Date.now();
     const response = await customer.placeOrder(order(6, 1, '4000000000000119'));
     const elapsed = Date.now() - started;
@@ -47,7 +51,9 @@ test.describe('orders API', () => {
       const response = await customer.placeOrder(invalid.body);
       expect(response.status()).toBe(400);
       const body = await response.json();
-      expect(body.issues.map((issue: { path: string }) => issue.path)).toContain(invalid.invalidField);
+      expect(body.issues.map((issue: { path: string }) => issue.path)).toContain(
+        invalid.invalidField,
+      );
     });
   }
 });

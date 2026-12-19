@@ -1,0 +1,20 @@
+name: Start lab stack
+description: Builds shop-api and starts the docker compose environment, waiting for health checks.
+inputs:
+  profiles:
+    description: Space-separated compose profiles to enable (demo-apps, grid)
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    - name: Build and start
+      shell: bash
+      run: |
+        args=()
+        for p in ${{ inputs.profiles }}; do args+=(--profile "$p"); done
+        docker compose "${args[@]}" up -d --build --wait --wait-timeout 180
+        docker compose ps
+    - name: Smoke-check the API
+      shell: bash
+      run: curl -fsS http://localhost:3000/health

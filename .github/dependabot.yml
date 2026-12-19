@@ -1,0 +1,35 @@
+version: 2
+# Grouped weekly updates keep the PR count low; major versions of test frameworks
+# arrive as separate PRs because they usually need code changes.
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    groups:
+      npm-minor-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Kept in lockstep with the browsers baked into the Playwright container image.
+      - dependency-name: '@playwright/test'
+        update-types: [version-update:semver-major, version-update:semver-minor]
+  - package-ecosystem: maven
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    groups:
+      maven-minor-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: pip
+    directories: [/integration, /nfc, /mobile/appium, /web/robot-framework, /performance/locust]
+    schedule: { interval: weekly, day: monday }
+    groups:
+      pip-minor-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: monday }
+  - package-ecosystem: docker
+    directory: /apps/shop-api
+    schedule: { interval: weekly, day: monday }
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule: { interval: weekly, day: monday }

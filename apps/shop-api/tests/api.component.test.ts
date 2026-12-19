@@ -71,7 +71,11 @@ describe('shop-api component', () => {
 
     expect(response.statusCode).toBe(201);
     const order = response.json();
-    expect(order).toMatchObject({ status: 'CONFIRMED', customer: 'standard_user', totalCents: 10970 });
+    expect(order).toMatchObject({
+      status: 'CONFIRMED',
+      customer: 'standard_user',
+      totalCents: 10970,
+    });
     expect(response.headers.location).toBe(`/orders/${order.id}`);
     expect(payments.calls).toEqual([
       { orderId: order.id, amountCents: 10970, cardNumber: '4111111111111111' },
@@ -94,9 +98,18 @@ describe('shop-api component', () => {
 
   it.each([
     ['empty items', { items: [], payment: { cardNumber: '4111111111111111' } }],
-    ['zero quantity', { items: [{ productId: 1, quantity: 0 }], payment: { cardNumber: '4111111111111111' } }],
-    ['quantity above limit', { items: [{ productId: 1, quantity: 51 }], payment: { cardNumber: '4111111111111111' } }],
-    ['non-numeric card', { items: [{ productId: 1, quantity: 1 }], payment: { cardNumber: 'abcd' } }],
+    [
+      'zero quantity',
+      { items: [{ productId: 1, quantity: 0 }], payment: { cardNumber: '4111111111111111' } },
+    ],
+    [
+      'quantity above limit',
+      { items: [{ productId: 1, quantity: 51 }], payment: { cardNumber: '4111111111111111' } },
+    ],
+    [
+      'non-numeric card',
+      { items: [{ productId: 1, quantity: 1 }], payment: { cardNumber: 'abcd' } },
+    ],
     ['missing payment', { items: [{ productId: 1, quantity: 1 }] }],
   ])('rejects %s with 400', async (_label, body) => {
     const response = await placeOrder(body);
@@ -164,7 +177,10 @@ describe('shop-api component', () => {
     });
     const response = await degraded.inject('/health');
     expect(response.statusCode).toBe(503);
-    expect(response.json()).toEqual({ status: 'degraded', checks: { postgres: 'up', rabbitmq: 'down' } });
+    expect(response.json()).toEqual({
+      status: 'degraded',
+      checks: { postgres: 'up', rabbitmq: 'down' },
+    });
     await degraded.close();
   });
 });

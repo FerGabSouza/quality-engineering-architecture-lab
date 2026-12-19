@@ -36,8 +36,10 @@ def test_declined_payment_leaves_no_order_rows(shop, pg):
     [
         ("UPDATE products SET stock = -1 WHERE id = 1", "products_stock_check"),
         ("UPDATE products SET price_cents = 0 WHERE id = 1", "products_price_cents_check"),
-        ("INSERT INTO products (sku, name, category, price_cents, stock) VALUES ('BKP-001', 'dup', 'outdoor', 1, 1)",
-         "products_sku_key"),
+        (
+            "INSERT INTO products (sku, name, category, price_cents, stock) VALUES ('BKP-001', 'dup', 'outdoor', 1, 1)",
+            "products_sku_key",
+        ),
     ],
     ids=["negative stock", "zero price", "duplicate sku"],
 )
@@ -50,7 +52,8 @@ def test_schema_constraints_reject_invalid_product_data(pg, statement, violated)
 def test_order_items_cannot_reference_missing_orders(pg):
     with pytest.raises(psycopg.errors.ForeignKeyViolation):
         pg.execute(
-            "INSERT INTO order_items (order_id, product_id, name, quantity, unit_price_cents) VALUES (%s, 1, 'x', 1, 1)",
+            "INSERT INTO order_items (order_id, product_id, name, quantity, unit_price_cents) "
+            "VALUES (%s, 1, 'x', 1, 1)",
             (str(uuid.uuid4()),),
         )
 

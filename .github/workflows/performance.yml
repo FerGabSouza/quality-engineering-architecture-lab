@@ -1,0 +1,57 @@
+name: Performance
+
+# Load profiles are expensive and noisy on shared runners, so they run on demand or weekly.
+# The k6 smoke profile already gates every relevant pull request in CI.
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: k6 profile
+        type: choice
+        options: [load, stress, spike, soak]
+        default: load
+      soak-duration:
+        description: Duration for the soak profile
+        default: 30m
+      include-jmeter:
+        type: boolean
+        default: true
+      include-locust:
+        type: boolean
+        default: true
+  schedule:
+    - cron: '0 4 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  k6:
+    name: k6 ${{ inputs.profile || 'load' }}
+    uses: ./.github/workflows/_suite.yml
+    with:
+      name: k6-${{ inputs.profile || 'load' }}
+      stack: true
+      timeout-minutes: 60
+      run: SOAK_DURATION=${{ inputs.soak-duration || '30m' }} performance/k6/run.sh ${{ inputs.profile || 'load' }}
+
+  jmeter:
+    name: JMeter checkout load
+    if: github.event_name == 'schedule' || inputs.include-jmeter
+    uses: ./.github/workflows/_suite.yml
+    with:
+      name: jmeter
+      java: true
+      stack: true
+      run: |
+        curl -fsSL https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-5.6.3.tgz | tar -xz -C "$RUNNER_TEMP"
+        JMETER_HOME="$RUNNER_TEMP/apache-jmeter-5.6.3" performance/jmeter/run.sh
+
+  locust:
+    name: Locust step load
+    if: github.event_name == 'schedule' || inputs.include-locust
+    uses: ./.github/workflows/_suite.yml
+    with:
+      name: locust
+      stack: true
+      run: performance/locust/run.sh

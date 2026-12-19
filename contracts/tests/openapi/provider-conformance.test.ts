@@ -1,5 +1,5 @@
-import Ajv2020 from 'ajv/dist/2020.js';
-import addFormats from 'ajv-formats';
+import { Ajv2020 } from 'ajv/dist/2020.js';
+import { createRequire } from 'node:module';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadSpec } from '../../support/openapi.js';
 
@@ -9,6 +9,9 @@ import { loadSpec } from '../../support/openapi.js';
  */
 const BASE_URL = process.env.SHOP_BASE_URL ?? 'http://localhost:3000';
 const PASSWORD = process.env.LAB_USER_PASSWORD ?? 'lab-password';
+
+// ajv-formats is CommonJS-only; require() avoids default-export interop differences.
+const addFormats = createRequire(import.meta.url)('ajv-formats') as (ajv: Ajv2020) => Ajv2020;
 
 const spec = loadSpec() as { components: { schemas: Record<string, object> } };
 const ajv = new Ajv2020({ strict: false, allErrors: true });
@@ -56,17 +59,30 @@ describe('provider conformance to OpenAPI', () => {
     const { response, body } = await call('/orders', {
       method: 'POST',
       headers: { authorization: `Bearer ${token}` },
-      body: JSON.stringify({ items: [{ productId: 6, quantity: 1 }], payment: { cardNumber: '4111111111111111' } }),
+      body: JSON.stringify({
+        items: [{ productId: 6, quantity: 1 }],
+        payment: { cardNumber: '4111111111111111' },
+      }),
     });
     expect(response.status).toBe(201);
     expectValid('Order', body);
 
     await expect
-      .poll(async () => (await call(`/orders/${body.id}/events`, { headers: { authorization: `Bearer ${token}` } })).body.items.length, {
-        timeout: 10_000,
-      })
+      .poll(
+        async () =>
+          (
+            await call(`/orders/${body.id}/events`, {
+              headers: { authorization: `Bearer ${token}` },
+            })
+          ).body.items.length,
+        {
+          timeout: 10_000,
+        },
+      )
       .toBe(2);
-    const events = await call(`/orders/${body.id}/events`, { headers: { authorization: `Bearer ${token}` } });
+    const events = await call(`/orders/${body.id}/events`, {
+      headers: { authorization: `Bearer ${token}` },
+    });
     for (const event of events.body.items) expectValid('OrderEvent', event);
   });
 

@@ -8,7 +8,10 @@ const USER_MESSAGES: Record<string, string> = {
 };
 
 test.describe('checkout', () => {
-  test('customer buys a product with an approved card @smoke', async ({ signedIn, confirmationPage }) => {
+  test('customer buys a product with an approved card @smoke', async ({
+    signedIn,
+    confirmationPage,
+  }) => {
     await signedIn.add('USB-C Cable 2m', 2);
     await expect(signedIn.cartCount).toHaveText('2');
     await expect(signedIn.subtotal).toHaveText('R$\u00a059,80');
@@ -46,7 +49,11 @@ test.describe('checkout', () => {
     await expect(signedIn.addButton('Enamel Camping Mug')).toHaveText('Sold out');
   });
 
-  test('cart refuses more units than the stock shown @regression', async ({ sut, signedIn, page }) => {
+  test('cart refuses more units than the stock shown @regression', async ({
+    sut,
+    signedIn,
+    page,
+  }) => {
     // Product 7 is reserved for this test (see test-data/README.md).
     await sut.setStock(7, 2);
     await page.reload();
@@ -56,7 +63,9 @@ test.describe('checkout', () => {
 
     await signedIn.add('NTAG215 Sticker Pack', 3);
     await expect(signedIn.cartCount).toHaveText('2');
-    await expect(signedIn.checkoutError).toHaveText('Only 2 units of NTAG215 Sticker Pack available');
+    await expect(signedIn.checkoutError).toHaveText(
+      'Only 2 units of NTAG215 Sticker Pack available',
+    );
   });
 
   test('category filter shows only matching products @regression', async ({ signedIn }) => {
@@ -79,7 +88,11 @@ test.describe('sign in', () => {
     await expect(loginPage.error).toHaveText('Username and password do not match.');
   });
 
-  test('signing out returns to the login form @regression', async ({ signedIn, page, loginPage }) => {
+  test('signing out returns to the login form @regression', async ({
+    signedIn,
+    page,
+    loginPage,
+  }) => {
     await signedIn.add('USB-C Cable 2m');
     await page.getByRole('button', { name: 'Sign out' }).click();
     await expect(loginPage.submit).toBeVisible();

@@ -10,7 +10,11 @@ test.describe('resilience with stubbed network responses', () => {
     page,
   }) => {
     await page.route('**/orders', (route) =>
-      route.fulfill({ status: 500, contentType: 'application/problem+json', body: '{"type":"x/internal-error","status":500}' }),
+      route.fulfill({
+        status: 500,
+        contentType: 'application/problem+json',
+        body: '{"type":"x/internal-error","status":500}',
+      }),
     );
     await signedIn.add('USB-C Cable 2m');
     await signedIn.checkout('4111111111111111');
@@ -18,7 +22,10 @@ test.describe('resilience with stubbed network responses', () => {
     await expect(signedIn.cartCount).toHaveText('1');
   });
 
-  test('a dropped connection during checkout re-enables the button @regression', async ({ signedIn, page }) => {
+  test('a dropped connection during checkout re-enables the button @regression', async ({
+    signedIn,
+    page,
+  }) => {
     await page.route('**/orders', (route) => route.abort('connectionreset'));
     await signedIn.add('USB-C Cable 2m');
     await signedIn.checkout('4111111111111111');

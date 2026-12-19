@@ -1,0 +1,335 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: smoke runs tagged smoke tests only; regression runs everything
+        type: choice
+        options: [regression, smoke]
+        default: regression
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  SMOKE: ${{ github.event_name == 'workflow_dispatch' && inputs.scope == 'smoke' }}
+
+jobs:
+  changes:
+    name: Detect changed areas
+    runs-on: ubuntu-24.04
+    permissions:
+      pull-requests: read
+    outputs:
+      sut: ${{ steps.filter.outputs.sut }}
+      web: ${{ steps.filter.outputs.web }}
+      api: ${{ steps.filter.outputs.api }}
+      contracts: ${{ steps.filter.outputs.contracts }}
+      integration: ${{ steps.filter.outputs.integration }}
+      nfc: ${{ steps.filter.outputs.nfc }}
+      mobile: ${{ steps.filter.outputs.mobile }}
+      performance: ${{ steps.filter.outputs.performance }}
+      all: ${{ steps.all.outputs.all }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: filter
+        uses: dorny/paths-filter@v4
+        with:
+          # The system under test, shared data and CI itself affect every suite.
+          filters: |
+            shared: &shared
+              - 'apps/**'
+              - 'infrastructure/**'
+              - 'test-data/**'
+              - 'docker-compose.yml'
+              - '.github/**'
+              - 'package-lock.json'
+              - 'pom.xml'
+            sut:
+              - *shared
+            web:
+              - *shared
+              - 'web/**'
+            api:
+              - *shared
+              - 'api/**'
+              - 'contracts/json-schema/**'
+            contracts:
+              - *shared
+              - 'contracts/**'
+            integration:
+              - *shared
+              - 'integration/**'
+            nfc:
+              - 'nfc/**'
+            mobile:
+              - 'mobile/**'
+              - 'nfc/**'
+            performance:
+              - *shared
+              - 'performance/**'
+      # Pushes to main and manual runs execute everything regardless of the diff.
+      - id: all
+        run: echo "all=${{ github.event_name != 'pull_request' }}" >> "$GITHUB_OUTPUT"
+
+  static-analysis:
+    name: Lint and static analysis
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-toolchain
+        with:
+          node: 'true'
+          java: 'true'
+          python: 'true'
+      - name: ESLint, Prettier and TypeScript
+        run: npm run lint && npm run typecheck
+      - name: Ruff
+        run: pip install ruff==0.17.8 && ruff check . && ruff format --check .
+      - name: Compile JVM suites
+        run: mvn -B -q test-compile
+      - name: Validate compose file
+        run: docker compose --profile demo-apps --profile grid config --quiet
+      - name: actionlint
+        run: |
+          bash <(curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12
+          ./actionlint -color
+
+  unit:
+    name: Unit and component (${{ matrix.suite }})
+    needs: changes
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: shop-api
+            run: npm run test:ci -w apps/shop-api
+            node: true
+          - suite: storefront
+            run: npm run test:ci -w apps/storefront
+            node: true
+          - suite: nfc
+            run: cd nfc && pytest --junitxml=../reports/raw/nfc/junit.xml --alluredir=../reports/raw/nfc/allure-results
+            python: nfc/requirements.txt
+          - suite: mobile-unit
+            run: cd mobile/appium && pytest -m "not device" --junitxml=../../reports/raw/mobile/junit.xml
+            python: mobile/appium/requirements.txt nfc/requirements.txt
+    uses: ./.github/workflows/_suite.yml
+    with:
+      name: ${{ matrix.suite }}
+      run: ${{ matrix.run }}
+      node: ${{ matrix.node == true }}
+      python-requirements: ${{ matrix.python || '' }}
+
+  api-jvm:
+    name: API JVM (${{ matrix.module }})
+    needs: changes
+    if: needs.changes.outputs.all == 'true' || needs.changes.outputs.api == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        module: [api/rest-assured, api/karate]
+    uses: ./.github/workflows/_suite.yml
+    with:
+      name: ${{ matrix.module == 'api/karate' && 'karate' || 'rest-assured' }}
+      java: true
+      stack: true
+      stack-profiles: demo-apps
+      run: |
+        TAGS=$([ "$SMOKE" = "true" ] && echo "-Dgroups=smoke -Dcucumber.filter.tags=@smoke -Dkarate.options.tags=@smoke" || echo "")
+        mvn -B -pl ${{ matrix.module }} test $TAGS
+        mkdir -p reports/raw && cp -r ${{ matrix.module }}/target reports/raw/${{ matrix.module == 'api/karate' && 'karate' || 'rest-assured' }}
+
+  api-playwright:
+    name: API Playwright
+    needs: changes
+    if: needs.changes.outputs.all == 'true' || needs.changes.outputs.api == 'true'
+    uses: ./.github/workflows/_suite.yml
+    with:
+      name: playwright-api
+      node: true
+      stack: true
+      run: npx playwright test -c api/playwright-api
+
+  contracts:
+    name: Contracts (OpenAPI, JSON Schema, Pact)
+    needs: changes
+    if: needs.changes.outputs.all == 'true' || needs.changes.outputs.contracts == 'true'
+    uses: ./.github/workflows/_suite.yml
+    with:
+      name: contracts
+      node: true
+      stack: true
+      run: |
+        cd contracts
+        npx vitest run --reporter=default --reporter=junit --outputFile.junit=../reports/raw/contracts/junit.xml
+        cp -r pacts ../reports/raw/contracts/
+
+  web-playwright:
+    name: Web Playwright (${{ matrix.project }})
+    needs: changes
+    if: needs.changes.outputs.all == 'true' || needs.changes.outputs.web == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [chromium, firefox, webkit, accessibility]
+    uses: ./.github/workflows/_suite.yml
+    with:
+      name: playwright-${{ matrix.project }}
+      node: true
+      stack: true
+      run: |
+        cd web/playwright
+        npx playwright install --with-deps ${{ matrix.project == 'accessibility' && 'chromium' || matrix.project }}
+        GREP=$([ "$SMOKE" = "true" ] && echo "--grep @smoke" || echo "")
+        REPORT_DIR=../../reports/raw/playwright-${{ matrix.project }} npx playwright test --project=${{ matrix.project }} $GREP
+
+  visual:
+    name: Visual regression (Playwright container)
+    needs: changes
+    if: needs.changes.outputs.all == 'true' || needs.changes.outputs.web == 'true'
+    uses: ./.github/workflows/_suite.yml
+    with:
+      name: playwright-visual
+      node: true
+      stack: true
+      # Baselines are rendered in this exact image; running elsewhere changes fonts.
+      run: |
+        docker run --rm --network host --ipc=host -e CI=1 -e REPORT_DIR=/repo/reports/raw/playwright-visual \
+          -v "$PWD:/repo" -w /repo/web/playwright mcr.microsoft.com/playwright:v1.63.0-noble \
+          npx playwright test --project=visual
+
+  web-selenium:
+    name: Web Selenium Grid (${{ matrix.browser }})
+    needs: changes
+    if: needs.changes.outputs.all == 'true' || needs.changes.outputs.web == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browser: chrome
+            port: 4444
+          - browser: firefox
+            port: 4445
+    uses: ./.github/workflows/_suite.yml
+    with:
+      name: selenium-${{ matrix.browser }}
+      java: true
+      stack: true
+      stack-profiles: grid
+      run: |
+        TAGS=$([ "$SMOKE" = "true" ] && echo "-Dcucumber.filter.tags=@smoke" || echo "")
+        SELENIUM_REMOTE_URL=http://localhost:${{ matrix.port }} APP_BASE_URL=http://shop-api:3000 \
+          mvn -B -pl web/selenium test -Dbrowser=${{ matrix.browser }} $TAGS
+        mkdir -p reports/raw && cp -r web/selenium/target reports/raw/selenium-${{ matrix.browser }}
+
+  robot:
+    name: Web Robot Framework
+    needs: changes
+    if: needs.changes.outputs.all == 'true' || needs.changes.outputs.web == 'true'
+    uses: ./.github/workflows/_suite.yml
+    with:
+      name: robot
+      python-requirements: web/robot-framework/requirements.txt
+      stack: true
+      stack-profiles: demo-apps grid
+      run: |
+        INCLUDE=$([ "$SMOKE" = "true" ] && echo "--include smoke" || echo "")
+        robot $INCLUDE --outputdir reports/raw/robot --xunit xunit.xml \
+          --listener allure_robotframework:reports/raw/robot/allure-results web/robot-framework/tests
+
+  integration:
+    name: Integration, database and messaging
+    needs: changes
+    if: needs.changes.outputs.all == 'true' || needs.changes.outputs.integration == 'true'
+    uses: ./.github/workflows/_suite.yml
+    with:
+      name: integration
+      python-requirements: integration/requirements.txt
+      stack: true
+      # Chaos tests stop containers; they run on main and manual runs, not on every PR.
+      run: |
+        export CHAOS=${{ github.event_name != 'pull_request' && '1' || '0' }}
+        cd integration && pytest --junitxml=../reports/raw/integration/junit.xml --alluredir=../reports/raw/integration/allure-results
+
+  performance-smoke:
+    name: Performance smoke (k6 quality gate)
+    needs: changes
+    if: needs.changes.outputs.all == 'true' || needs.changes.outputs.performance == 'true'
+    uses: ./.github/workflows/_suite.yml
+    with:
+      name: k6-smoke
+      stack: true
+      run: performance/k6/run.sh smoke
+
+  report:
+    name: Quality dashboard and gate
+    if: always()
+    needs:
+      [static-analysis, unit, api-jvm, api-playwright, contracts, web-playwright, visual, web-selenium, robot, integration, performance-smoke]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: results-*
+          path: reports/raw
+          merge-multiple: true
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Fetch previous history from GitHub Pages
+        continue-on-error: true
+        run: |
+          curl -fsSL "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/history.json" \
+            -o reports/history.json
+      - name: Build dashboard
+        run: |
+          python reports/dashboard/build_dashboard.py --raw reports/raw --out reports/site \
+            --history reports/history.json --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            --commit "${{ github.sha }}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: quality-dashboard
+          path: reports/site
+      - if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: reports/site
+
+  gate:
+    name: Quality gate
+    if: always()
+    needs:
+      [static-analysis, unit, api-jvm, api-playwright, contracts, web-playwright, visual, web-selenium, robot, integration, performance-smoke]
+    runs-on: ubuntu-24.04
+    steps:
+      # Skipped jobs (areas untouched by the PR) are fine; failed or cancelled ones are not.
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: |
+          echo "::error::At least one suite failed. The quality-dashboard artifact has the details."
+          exit 1
+      - run: echo "All executed suites passed."
+
+  deploy-pages:
+    name: Publish dashboard
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: report
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
