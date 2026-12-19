@@ -1,3 +1,4 @@
+import { writeFile } from 'node:fs/promises';
 import amqp from 'amqplib';
 import { loadConfig } from './config.js';
 import { MongoEventStore } from './db/mongo.js';
@@ -65,7 +66,21 @@ await channel.consume(AUDIT_QUEUE, async (message) => {
 
 log('info', 'worker started', { queue: AUDIT_QUEUE });
 
+// Liveness for the container health check: the heartbeat only advances while the broker answers.
+const HEARTBEAT_FILE = process.env.WORKER_HEARTBEAT_FILE ?? '/tmp/worker-heartbeat';
+const beat = async () => {
+  try {
+    await channel.checkQueue(AUDIT_QUEUE);
+    await writeFile(HEARTBEAT_FILE, new Date().toISOString());
+  } catch (error) {
+    log('warn', 'heartbeat failed', { error: String(error) });
+  }
+};
+await beat();
+const heartbeat = setInterval(beat, 5000);
+
 const shutdown = async () => {
+  clearInterval(heartbeat);
   await connection.close();
   await store.close();
   process.exit(0);
