@@ -6,10 +6,11 @@
   "description": "Dependency-free storefront served by shop-api. Exercised by Playwright, Selenium and component tests.",
   "scripts": {
     "test": "vitest run",
-    "test:ci": "vitest run --reporter=default --reporter=junit --outputFile.junit=../../reports/raw/storefront-component/junit.xml"
+    "test:ci": "vitest run --reporter=default --reporter=junit --reporter=html --outputFile.junit=../../reports/raw/storefront-component/junit.xml --outputFile.html=../../reports/raw/storefront-component/html/index.html"
   },
   "devDependencies": {
     "@testing-library/dom": "10.4.2",
+    "@vitest/ui": "^3.2.7",
     "jsdom": "26.1.0",
     "msw": "2.12.14",
     "vitest": "3.2.7"
