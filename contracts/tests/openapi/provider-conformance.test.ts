@@ -8,7 +8,14 @@ import { loadSpec } from '../../support/openapi.js';
  * Complements Pact: Pact covers what the storefront uses, this covers the whole published surface.
  */
 const BASE_URL = process.env.SHOP_BASE_URL ?? 'http://localhost:3000';
-const PASSWORD = process.env.LAB_USER_PASSWORD ?? 'lab-password';
+function requiredEnv(name: string): string {
+  const value = process.env[name];
+  if (!value)
+    throw new Error(`${name} is not set: run 'make vault' or see docs/security/secrets.md`);
+  return value;
+}
+
+const PASSWORD = requiredEnv('LAB_USER_PASSWORD');
 
 // ajv-formats is CommonJS-only; require() avoids default-export interop differences.
 const addFormats = createRequire(import.meta.url)('ajv-formats') as (ajv: Ajv2020) => Ajv2020;

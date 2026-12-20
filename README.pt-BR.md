@@ -69,7 +69,7 @@ Mais diagramas (sequência do checkout, arquitetura de testes, CI) em [docs/arch
 ## Início rápido
 
 ```bash
-cp .env.example .env            # valores padrão apenas para uso local (ou: make vault)
+make vault                      # gera as credenciais em um cofre local e grava o .env (ou preencha o .env.example à mão)
 make setup                      # npm ci, venvs Python, compilação Maven, Chromium do Playwright
 make up-all                     # SUT + apps de demonstração + Selenium Grid (aguarda health checks)
 make all                        # todas as suítes + k6 smoke e depois reports/site/index.html
@@ -124,7 +124,7 @@ As suítes de unidade e componente usam fakes em memória e MSW. Todo o resto ro
 
 ## Segredos
 
-As quatro credenciais do laboratório (senha do usuário de teste, chave de assinatura do token, senhas do PostgreSQL e do RabbitMQ) vêm de variáveis de ambiente. Localmente elas podem ficar em um cofre: `make vault` sobe o OpenBao (Vault open source), gera valores aleatórios e grava um `.env` ignorado pelo git; `scripts/secrets/vault.sh exec -- <comando>` executa um comando com as credenciais sem gravar nada em disco. Na CI elas vêm dos secrets do repositório. O gitleaks varre todo o histórico a cada push. Veja [docs/security/secrets.md](docs/security/secrets.md).
+Nenhuma senha, token ou chave de assinatura fica no repositório, nem mesmo um valor padrão local. Localmente elas ficam em um cofre: `make vault` sobe o OpenBao (Vault open source), gera valores aleatórios, pede uma vez as senhas dos apps de demonstração e grava um `.env` ignorado pelo git; `scripts/secrets/vault.sh exec -- <comando>` executa um comando com as credenciais sem gravar nada em disco. Na CI elas vêm apenas dos GitHub Secrets, e os jobs falham logo no início, dizendo qual chave falta, quando alguma não foi cadastrada. O gitleaks varre todo o histórico a cada push. Veja [docs/security/secrets.md](docs/security/secrets.md).
 
 ## Agentes e skills
 

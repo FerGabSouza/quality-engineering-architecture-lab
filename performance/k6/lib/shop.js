@@ -2,7 +2,9 @@ import { check, fail } from 'k6';
 import http from 'k6/http';
 
 export const BASE_URL = __ENV.SHOP_BASE_URL || 'http://localhost:3000';
-const PASSWORD = __ENV.LAB_USER_PASSWORD || 'lab-password';
+const PASSWORD = __ENV.LAB_USER_PASSWORD;
+if (!PASSWORD)
+  throw new Error('LAB_USER_PASSWORD is not set: run make vault or see docs/security/secrets.md');
 const JSON_HEADERS = { 'content-type': 'application/json' };
 
 // 402 (declined card) is an expected business outcome, not an HTTP failure.

@@ -49,6 +49,6 @@ jobs:
       html-reports: reports/raw/playwright-visual/html
       # Baselines are rendered in this exact image; running elsewhere changes fonts.
       run: |
-        docker run --rm --network host --ipc=host -e CI=1 -e REPORT_DIR=/repo/reports/raw/playwright-visual \
+        docker run --rm --network host --ipc=host -e CI=1 -e LAB_USER_PASSWORD -e REPORT_DIR=/repo/reports/raw/playwright-visual \
           -v "$PWD:/repo" -w /repo/web/playwright mcr.microsoft.com/playwright:v1.63.0-noble \
           npx playwright test --project=visual

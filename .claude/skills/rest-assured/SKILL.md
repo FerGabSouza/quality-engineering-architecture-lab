@@ -8,7 +8,7 @@ description: Conventions and review checklist for the REST Assured + JUnit 5 + C
 
 ## Structure
 
-- `config/Environment`: base URLs and credentials from system properties, then env vars, then `environments/*.properties`.
+- `config/Environment`: base URLs from system properties, then env vars, then `environments/*.properties`. Credentials (`LAB_USER_PASSWORD`, `BOOKER_ADMIN_PASSWORD`) only from env vars, never from a file.
 - `client/Specs`: the only place that builds `RequestSpecification` (timeouts, `x-request-id`, logging, Allure via `RedactingAllureFilter`).
 - `client/ShopApi`, `client/BookerApi`: service objects, one method per endpoint, returning `Response` or a model.
 - `builders/OrderRequestBuilder`, `BookingFactory` (Datafaker): test data. `model/`: records mapped with Jackson.

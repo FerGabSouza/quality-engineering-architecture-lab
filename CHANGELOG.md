@@ -11,6 +11,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - `smoke` markers for the NFC, integration and Playwright API suites.
 
 ### Changed
+- Credentials: no defaults left in the repository. Compose, the API, every suite and the load scripts require the values from the environment; CI reads them only from GitHub Secrets and fails early naming a missing key; `make vault` also stores the demo-app passwords and a random dev root token.
 - JUnit 6, Cucumber 8, REST Assured 7 and Allure 3 (with `allure-jupiter` and `allure-cucumber8-jvm`); REST Assured timeouts use the new `connectTimeout`/`readTimeout` API.
 - npm: amqplib 2, @apidevtools/swagger-parser 13, jsdom 31, plus minor updates (fastify, pg, zod, axe-core).
 - Images: RabbitMQ 4.4, WireMock 3.13.3, OpenBao 2.7.3, Locust 2.48.

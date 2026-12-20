@@ -1,6 +1,13 @@
 import { test as base, expect, type APIRequestContext } from '@playwright/test';
 
-const PASSWORD = process.env.LAB_USER_PASSWORD ?? 'lab-password';
+function requiredEnv(name: string): string {
+  const value = process.env[name];
+  if (!value)
+    throw new Error(`${name} is not set: run 'make vault' or see docs/security/secrets.md`);
+  return value;
+}
+
+const PASSWORD = requiredEnv('LAB_USER_PASSWORD');
 
 export class ShopClient {
   constructor(

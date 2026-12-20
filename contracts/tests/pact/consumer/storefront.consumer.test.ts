@@ -29,6 +29,9 @@ const problem = (type: string, status: number) => ({
 });
 
 /** Errors are RFC 9457 documents; the storefront relies on the media type, so the contract pins it. */
+// The consumer test talks to the Pact mock server; the password is an example value only.
+const EXAMPLE_PASSWORD = 'example-password';
+
 const PROBLEM_HEADERS = {
   'content-type': regex('^application/problem\\+json.*', 'application/problem+json'),
 };
@@ -41,14 +44,14 @@ describe('storefront -> shop-api', () => {
       .withRequest('POST', '/auth/token', (builder) =>
         builder
           .headers({ 'content-type': 'application/json' })
-          .jsonBody({ username: 'standard_user', password: like('lab-password') }),
+          .jsonBody({ username: 'standard_user', password: like(EXAMPLE_PASSWORD) }),
       )
       .willRespondWith(200, (builder) =>
         builder.jsonBody({ accessToken: string('header.signature'), expiresIn: integer(3600) }),
       )
       .executeTest(async (server) => {
         const api = createApiClient({ baseUrl: server.url });
-        const result = await api.login('standard_user', 'lab-password');
+        const result = await api.login('standard_user', EXAMPLE_PASSWORD);
         expect(result.expiresIn).toBe(3600);
       });
   });
@@ -58,14 +61,14 @@ describe('storefront -> shop-api', () => {
       .addInteraction()
       .uponReceiving('a login for a locked-out user')
       .withRequest('POST', '/auth/token', (builder) =>
-        builder.jsonBody({ username: 'locked_out_user', password: like('lab-password') }),
+        builder.jsonBody({ username: 'locked_out_user', password: like(EXAMPLE_PASSWORD) }),
       )
       .willRespondWith(403, (builder) =>
         builder.headers(PROBLEM_HEADERS).jsonBody(problem('user-locked-out', 403)),
       )
       .executeTest(async (server) => {
         const api = createApiClient({ baseUrl: server.url });
-        await expect(api.login('locked_out_user', 'lab-password')).rejects.toMatchObject({
+        await expect(api.login('locked_out_user', EXAMPLE_PASSWORD)).rejects.toMatchObject({
           status: 403,
           problemType: 'user-locked-out',
         });

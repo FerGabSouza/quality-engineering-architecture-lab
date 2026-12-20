@@ -3,7 +3,14 @@ import { ConfirmationPage } from '../pages/ConfirmationPage.js';
 import { LoginPage } from '../pages/LoginPage.js';
 import { ShopPage } from '../pages/ShopPage.js';
 
-export const PASSWORD = process.env.LAB_USER_PASSWORD ?? 'lab-password';
+function requiredEnv(name: string): string {
+  const value = process.env[name];
+  if (!value)
+    throw new Error(`${name} is not set: run 'make vault' or see docs/security/secrets.md`);
+  return value;
+}
+
+export const PASSWORD = requiredEnv('LAB_USER_PASSWORD');
 
 interface Fixtures {
   loginPage: LoginPage;

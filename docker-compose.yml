@@ -14,7 +14,7 @@ services:
     image: postgres:17-alpine
     environment:
       POSTGRES_USER: lab
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lab}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run make vault or set it in .env}
       POSTGRES_DB: shop
     ports: ['5432:5432']
     healthcheck:
@@ -32,7 +32,7 @@ services:
     image: rabbitmq:4.4-management-alpine
     environment:
       RABBITMQ_DEFAULT_USER: lab
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-lab}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:?run make vault or set it in .env}
     ports: ['5672:5672', '15672:15672']
     healthcheck:
       <<: *default-healthcheck
@@ -55,13 +55,13 @@ services:
     image: qe-lab/shop-api:local
     restart: unless-stopped
     environment: &shop-env
-      DATABASE_URL: postgres://lab:${POSTGRES_PASSWORD:-lab}@postgres:5432/shop
+      DATABASE_URL: postgres://lab:${POSTGRES_PASSWORD:?}@postgres:5432/shop
       MONGO_URL: mongodb://mongo:27017
-      RABBITMQ_URL: amqp://lab:${RABBITMQ_DEFAULT_PASS:-lab}@rabbitmq:5672
+      RABBITMQ_URL: amqp://lab:${RABBITMQ_DEFAULT_PASS:?}@rabbitmq:5672
       PAYMENT_GATEWAY_URL: http://payment-gateway:8080
       PAYMENT_TIMEOUT_MS: '2000'
-      TOKEN_SECRET: ${TOKEN_SECRET:-local-only-token-secret-change-me}
-      LAB_USER_PASSWORD: ${LAB_USER_PASSWORD:-lab-password}
+      TOKEN_SECRET: ${TOKEN_SECRET:?run make vault or set it in .env}
+      LAB_USER_PASSWORD: ${LAB_USER_PASSWORD:?run make vault or set it in .env}
       ENABLE_TEST_ENDPOINTS: 'true'
       LOG_LEVEL: ${LOG_LEVEL:-warn}
     ports: ['3000:3000']
@@ -126,7 +126,8 @@ services:
     command: ['server', '-dev', '-dev-listen-address=0.0.0.0:8200']
     ports: ['8200:8200']
     environment:
-      BAO_DEV_ROOT_TOKEN_ID: ${VAULT_DEV_TOKEN:-lab-root-token}
+      # scripts/secrets/vault.sh up generates the token; without one, OpenBao creates a random one.
+      BAO_DEV_ROOT_TOKEN_ID: ${VAULT_DEV_TOKEN:-}
       BAO_ADDR: http://127.0.0.1:8200
     healthcheck:
       test: ['CMD', 'bao', 'status']

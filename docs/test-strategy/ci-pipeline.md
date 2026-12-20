@@ -59,4 +59,6 @@ The consolidated dashboard is the `quality-dashboard` artifact and, for `main`, 
 | `codeql.yml` | push, PR, weekly | |
 | `sonarcloud.yml` | push, PR | needs the `SONAR_TOKEN` secret |
 
+Jobs that start the stack need the GitHub Secrets listed in [docs/security/secrets.md](../security/secrets.md); a missing one fails the job at its first step with the key name.
+
 Badges in the README show the status of CI, Performance, CodeQL and SonarCloud. A framework workflow called from CI reports inside the CI run, so its own badge would only reflect manual runs; that is why there are no per-framework badges.

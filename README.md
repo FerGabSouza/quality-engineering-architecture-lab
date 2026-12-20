@@ -69,7 +69,7 @@ More diagrams (checkout sequence, test architecture, CI) in [docs/architecture/o
 ## Quick start
 
 ```bash
-cp .env.example .env            # local-only defaults (or: make vault)
+make vault                      # generate credentials in a local vault and write .env (or fill .env.example by hand)
 make setup                      # npm ci, Python venvs, Maven compile, Playwright Chromium
 make up-all                     # SUT + demo apps + Selenium Grid (waits for health checks)
 make all                        # every suite + k6 smoke, then reports/site/index.html
@@ -124,7 +124,7 @@ Unit and component suites use in-memory fakes and MSW. Everything else runs agai
 
 ## Secrets
 
-The four lab credentials (test user password, token signing key, PostgreSQL and RabbitMQ passwords) come from the environment. Locally you can keep them in a vault: `make vault` starts OpenBao (open-source Vault), generates random values and writes a git-ignored `.env`; `scripts/secrets/vault.sh exec -- <command>` runs a command with them without writing anything to disk. In CI they come from repository secrets. gitleaks scans the full history on every push. See [docs/security/secrets.md](docs/security/secrets.md).
+No password, token or signing key is stored in the repository, not even a local default. Locally they live in a vault: `make vault` starts OpenBao (open-source Vault), generates random values, asks once for the demo-app passwords and writes a git-ignored `.env`; `scripts/secrets/vault.sh exec -- <command>` runs a command with them without writing anything to disk. In CI they come only from GitHub Secrets, and the jobs fail early, naming the missing key, when one is not set. gitleaks scans the full history on every push. See [docs/security/secrets.md](docs/security/secrets.md).
 
 ## Agents and skills
 

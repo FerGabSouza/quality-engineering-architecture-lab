@@ -14,7 +14,15 @@ import lab.web.screenplay.tasks.Login;
 
 public class StorefrontSteps {
 
-    private static final String PASSWORD = System.getenv().getOrDefault("LAB_USER_PASSWORD", "lab-password");
+    private static final String PASSWORD = requiredEnv("LAB_USER_PASSWORD");
+
+    private static String requiredEnv(String name) {
+        String value = System.getenv(name);
+        if (value == null || value.isBlank()) {
+            throw new IllegalStateException(name + " is not set: run 'make vault' or see docs/security/secrets.md");
+        }
+        return value;
+    }
 
     private final WebContext context;
 

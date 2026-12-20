@@ -6,7 +6,7 @@ import java.util.Properties;
 
 /**
  * Resolves configuration in precedence order: system property, environment variable,
- * then {@code environments/<TARGET_ENV>.properties}. Secrets only come from the first two.
+ * then {@code environments/<TARGET_ENV>.properties}. Secrets only come from environment variables.
  */
 public final class Environment {
 
@@ -24,11 +24,20 @@ public final class Environment {
     }
 
     public static String labUserPassword() {
-        return value("LAB_USER_PASSWORD", "lab-password");
+        return secret("LAB_USER_PASSWORD");
     }
 
     public static String bookerAdminPassword() {
-        return value("BOOKER_ADMIN_PASSWORD", "password123");
+        return secret("BOOKER_ADMIN_PASSWORD");
+    }
+
+    /** Credentials come only from the environment (GitHub Secrets in CI, vault or .env locally). */
+    private static String secret(String envKey) {
+        String value = System.getenv(envKey);
+        if (value == null || value.isBlank()) {
+            throw new IllegalStateException(envKey + " is not set: run 'make vault' or see docs/security/secrets.md");
+        }
+        return value;
     }
 
     private static String required(String key) {

@@ -9,8 +9,8 @@ ${BASE_URL}         http://the-internet:5000
 ${BROWSER}          chrome
 ${REMOTE_URL}       http://localhost:4444
 ${VALID_USER}       tomsmith
-# Published on the demo app's own login page; not a secret.
-${VALID_PASSWORD}   SuperSecretPassword!
+# Read from the environment like every other credential (GitHub Secrets in CI, vault or .env locally).
+${VALID_PASSWORD}   %{THE_INTERNET_PASSWORD}
 
 *** Keywords ***
 Open The Internet
