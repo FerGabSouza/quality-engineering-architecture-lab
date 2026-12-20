@@ -29,7 +29,7 @@ services:
       test: ['CMD', 'mongosh', '--quiet', '--eval', 'db.adminCommand("ping").ok']
 
   rabbitmq:
-    image: rabbitmq:4.1-management-alpine
+    image: rabbitmq:4.4-management-alpine
     environment:
       RABBITMQ_DEFAULT_USER: lab
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-lab}
@@ -39,7 +39,7 @@ services:
       test: ['CMD', 'rabbitmq-diagnostics', '-q', 'ping']
 
   payment-gateway:
-    image: wiremock/wiremock:3.13.1
+    image: wiremock/wiremock:3.13.3-1
     command: ['--global-response-templating', '--disable-banner', '--async-response-enabled=true']
     volumes:
       - ./infrastructure/wiremock:/home/wiremock:ro
@@ -121,7 +121,7 @@ services:
   # Local secrets vault (OpenBao, the open-source fork of HashiCorp Vault, same API and CLI).
   # Dev mode keeps data in memory: run scripts/secrets/vault.sh seed after every start.
   vault:
-    image: openbao/openbao:2.4.4
+    image: openbao/openbao:2.7.3
     profiles: [vault]
     command: ['server', '-dev', '-dev-listen-address=0.0.0.0:8200']
     ports: ['8200:8200']
