@@ -23,6 +23,7 @@ public final class StorefrontUi {
     }
 
     public static By addToCart(String productName) {
-        return By.cssSelector("button[aria-label='Add " + productName + " to cart']");
+        // Accessible names read "Add to cart: <product>" or "Sold out: <product>".
+        return By.cssSelector("button[aria-label$=': " + productName + "']");
     }
 }

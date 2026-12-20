@@ -25,7 +25,9 @@ describe('storefront UI with mocked API (MSW)', () => {
 
   it('shows the catalog after signing in and disables sold-out items', async () => {
     await signIn();
-    const buttons = await findAllByRole(document.body, 'button', { name: /Add .* to cart/ });
+    const buttons = await findAllByRole(document.body, 'button', {
+      name: /^(Add to cart|Sold out): /,
+    });
     expect(buttons).toHaveLength(3);
     expect(buttons[2].disabled).toBe(true);
     expect(document.querySelector('#session-user').textContent).toBe('standard_user');
@@ -39,7 +41,7 @@ describe('storefront UI with mocked API (MSW)', () => {
   it('completes checkout and renders the confirmation', async () => {
     await signIn();
     (
-      await findAllByRole(document.body, 'button', { name: 'Add USB-C Cable 2m to cart' })
+      await findAllByRole(document.body, 'button', { name: 'Add to cart: USB-C Cable 2m' })
     )[0].click();
     document.querySelector('#card-number').value = '4111 1111 1111 1111';
     getByRole(document.body, 'button', { name: 'Place order' }).click();
@@ -62,7 +64,7 @@ describe('storefront UI with mocked API (MSW)', () => {
     server.use(http.post(`${BASE_URL}/orders`, () => problem(status, type)));
     await signIn();
     (
-      await findAllByRole(document.body, 'button', { name: 'Add USB-C Cable 2m to cart' })
+      await findAllByRole(document.body, 'button', { name: 'Add to cart: USB-C Cable 2m' })
     )[0].click();
     document.querySelector('#card-number').value = '4000000000000002';
     getByRole(document.body, 'button', { name: 'Place order' }).click();
@@ -80,7 +82,7 @@ describe('storefront UI with mocked API (MSW)', () => {
     );
     await signIn();
     (
-      await findAllByRole(document.body, 'button', { name: 'Add USB-C Cable 2m to cart' })
+      await findAllByRole(document.body, 'button', { name: 'Add to cart: USB-C Cable 2m' })
     )[0].click();
     document.querySelector('#card-number').value = '4111111111111111';
     const button = getByRole(document.body, 'button', { name: 'Place order' });
@@ -93,7 +95,7 @@ describe('storefront UI with mocked API (MSW)', () => {
 
   it('blocks checkout with an empty cart without calling the API', async () => {
     await signIn();
-    await findAllByRole(document.body, 'button', { name: /Add .* to cart/ });
+    await findAllByRole(document.body, 'button', { name: /^Add to cart: / });
     getByRole(document.body, 'button', { name: 'Place order' }).click();
     expect(getByText(document.body, 'Your cart is empty.')).toBeTruthy();
   });
