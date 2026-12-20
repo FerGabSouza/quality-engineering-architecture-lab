@@ -10,7 +10,7 @@
   },
   "devDependencies": {
     "@testing-library/dom": "10.4.2",
-    "@vitest/ui": "^3.2.7",
+    "@vitest/ui": "3.2.7",
     "jsdom": "26.1.0",
     "msw": "2.12.14",
     "vitest": "3.2.7"
