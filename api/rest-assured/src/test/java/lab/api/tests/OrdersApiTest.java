@@ -54,12 +54,14 @@ class OrdersApiTest {
 
     @Test
     void appliesFreeShippingAndBulkDiscountRules() {
-        shop.placeOrder(anOrder().with(6, 10).with(5, 1).build()).then()
+        // Product 5 belongs to the Playwright API concurrency test (test-data/README.md); product 2
+        // has enough stock to tolerate parallel suites.
+        shop.placeOrder(anOrder().with(6, 10).with(2, 1).build()).then()
                 .statusCode(201)
-                .body("subtotalCents", equalTo(42890))
-                .body("discountCents", equalTo(2145))
+                .body("subtotalCents", equalTo(34890))
+                .body("discountCents", equalTo(1745))
                 .body("shippingCents", equalTo(0))
-                .body("totalCents", equalTo(40745));
+                .body("totalCents", equalTo(33145));
     }
 
     @ParameterizedTest(name = "{0}")
