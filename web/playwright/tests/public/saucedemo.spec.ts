@@ -2,13 +2,17 @@ import { expect, test } from '@playwright/test';
 
 /**
  * Functional smoke against https://www.saucedemo.com, a site published for test practice.
- * Opt-in only (project "public-saucedemo"); credentials are the ones printed on its login page.
+ * Opt-in only (project "public-saucedemo"). The password comes from SAUCEDEMO_PASSWORD, like
+ * every other credential in this repository.
  */
+const SAUCEDEMO_PASSWORD = process.env.SAUCEDEMO_PASSWORD;
+
 test.describe('SauceDemo public smoke', () => {
   test.beforeEach(async ({ page }) => {
+    if (!SAUCEDEMO_PASSWORD) throw new Error('SAUCEDEMO_PASSWORD is not set');
     await page.goto('/');
     await page.locator('[data-test="username"]').fill('standard_user');
-    await page.locator('[data-test="password"]').fill('secret_sauce');
+    await page.locator('[data-test="password"]').fill(SAUCEDEMO_PASSWORD);
     await page.locator('[data-test="login-button"]').click();
   });
 

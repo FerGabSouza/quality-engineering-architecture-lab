@@ -98,7 +98,14 @@ jobs:
       - name: Compile JVM suites
         run: mvn -B -q test-compile
       - name: Validate compose file
-        run: docker compose --profile demo-apps --profile grid config --quiet
+        # Interpolation needs the credential variables; placeholders are enough to validate the file.
+        env:
+          POSTGRES_PASSWORD: placeholder
+          RABBITMQ_DEFAULT_PASS: placeholder
+          TOKEN_SECRET: placeholder
+          LAB_USER_PASSWORD: placeholder
+          VAULT_DEV_TOKEN: placeholder
+        run: docker compose --profile demo-apps --profile grid --profile vault config --quiet
       - name: actionlint
         run: |
           bash <(curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12

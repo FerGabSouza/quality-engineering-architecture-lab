@@ -54,13 +54,27 @@ jobs:
     timeout-minutes: ${{ inputs.timeout-minutes }}
     env:
       CI: 'true'
-      # Repository secrets when configured; otherwise the local-only defaults of docker-compose.yml.
-      LAB_USER_PASSWORD: ${{ secrets.LAB_USER_PASSWORD || 'lab-password' }}
-      TOKEN_SECRET: ${{ secrets.TOKEN_SECRET || 'local-only-token-secret-change-me' }}
-      POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD || 'lab' }}
-      RABBITMQ_DEFAULT_PASS: ${{ secrets.RABBITMQ_DEFAULT_PASS || 'lab' }}
+      # Credentials come only from GitHub Secrets (Settings > Secrets and variables > Actions,
+      # and the Dependabot tab for Dependabot pull requests). There are no fallback values.
+      LAB_USER_PASSWORD: ${{ secrets.LAB_USER_PASSWORD }}
+      TOKEN_SECRET: ${{ secrets.TOKEN_SECRET }}
+      POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+      RABBITMQ_DEFAULT_PASS: ${{ secrets.RABBITMQ_DEFAULT_PASS }}
+      THE_INTERNET_PASSWORD: ${{ secrets.THE_INTERNET_PASSWORD }}
+      BOOKER_ADMIN_PASSWORD: ${{ secrets.BOOKER_ADMIN_PASSWORD }}
     steps:
       - uses: actions/checkout@v7
+      - name: Check required secrets
+        if: inputs.stack
+        run: |
+          missing=()
+          for name in LAB_USER_PASSWORD TOKEN_SECRET POSTGRES_PASSWORD RABBITMQ_DEFAULT_PASS THE_INTERNET_PASSWORD BOOKER_ADMIN_PASSWORD; do
+            [ -n "${!name}" ] || missing+=("$name")
+          done
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "::error::Missing repository secrets: ${missing[*]}. See docs/security/secrets.md."
+            exit 1
+          fi
       - uses: ./.github/actions/setup-toolchain
         with:
           node: ${{ inputs.node }}

@@ -7,7 +7,14 @@ import { describe, expect, it } from 'vitest';
  * Provider states use the test-only endpoints, which are disabled in production builds.
  */
 const PROVIDER_URL = process.env.SHOP_BASE_URL ?? 'http://localhost:3000';
-const PASSWORD = process.env.LAB_USER_PASSWORD ?? 'lab-password';
+function requiredEnv(name: string): string {
+  const value = process.env[name];
+  if (!value)
+    throw new Error(`${name} is not set: run 'make vault' or see docs/security/secrets.md`);
+  return value;
+}
+
+const PASSWORD = requiredEnv('LAB_USER_PASSWORD');
 
 async function freshToken(): Promise<string> {
   const response = await fetch(`${PROVIDER_URL}/auth/token`, {
@@ -41,13 +48,19 @@ describe('shop-api provider verification', () => {
         },
         'the customer is authenticated': async () => undefined,
       },
-      // The consumer cannot know a real token; the verifier swaps in one issued by the provider.
+      // The consumer cannot know real credentials: the pact holds an example password and a
+      // placeholder token, and the verifier swaps in the configured password and a provider token.
       requestFilter: (
-        req: { headers: Record<string, string | string[] | undefined> },
+        req: { headers: Record<string, string | string[] | undefined>; body?: unknown },
         _res: unknown,
         next: () => void,
       ) => {
         if (req.headers.authorization) req.headers.authorization = `Bearer ${token}`;
+        const body = req.body as { password?: string } | undefined;
+        if (body && typeof body === 'object' && 'password' in body) {
+          body.password = PASSWORD;
+          req.headers['content-length'] = String(Buffer.byteLength(JSON.stringify(body)));
+        }
         next();
       },
     }).verifyProvider();

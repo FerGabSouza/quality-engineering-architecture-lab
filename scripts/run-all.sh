@@ -9,6 +9,8 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 RAW="$ROOT/reports/raw"
 cd "$ROOT"
+# Credentials come from the environment or .env (make vault); nothing has a default.
+if [ -f .env ]; then set -a; . ./.env; set +a; fi
 declare -A STATUS
 
 run() {
@@ -31,7 +33,7 @@ run mobile bash -c "cd mobile/appium && .venv/bin/pytest -q --junitxml=$RAW/mobi
 # OpenAPI + Pact consumer run on the host. The Pact provider verifier runs in a container
 # so that an HTTP(S) proxy configured on the host cannot intercept calls to localhost.
 run contracts bash -c "cd contracts && npx vitest run tests/openapi tests/pact/consumer --reporter=default --reporter=junit --outputFile.junit=$RAW/contracts/junit-consumer.xml && cp -r pacts $RAW/contracts/"
-run contracts-provider docker run --rm --network host -e PACT_DO_NOT_TRACK=true -v "$ROOT:/repo" -w /repo/contracts \
+run contracts-provider docker run --rm --network host -e PACT_DO_NOT_TRACK=true -e LAB_USER_PASSWORD -v "$ROOT:/repo" -w /repo/contracts \
   node:22-bookworm-slim npx vitest run tests/pact/provider --reporter=default --reporter=junit \
   --outputFile.junit=/repo/reports/raw/contracts/junit-provider.xml
 reset_sut
@@ -43,7 +45,7 @@ reset_sut
 run playwright-chromium bash -c "cd web/playwright && REPORT_DIR=$RAW/playwright-chromium npx playwright test --project=chromium"
 run playwright-accessibility bash -c "cd web/playwright && REPORT_DIR=$RAW/playwright-accessibility npx playwright test --project=accessibility"
 for project in firefox webkit visual; do
-  run "playwright-$project" docker run --rm --network host --ipc=host -e CI=1 -e REPORT_DIR="/repo/reports/raw/playwright-$project" \
+  run "playwright-$project" docker run --rm --network host --ipc=host -e CI=1 -e LAB_USER_PASSWORD -e REPORT_DIR="/repo/reports/raw/playwright-$project" \
     -v "$ROOT:/repo" -w /repo/web/playwright mcr.microsoft.com/playwright:v1.63.0-noble \
     npx playwright test --project="$project"
 done

@@ -24,3 +24,4 @@ performance/**/results/
 .vscode/
 .DS_Store
 reports/history.json
+.vault-token

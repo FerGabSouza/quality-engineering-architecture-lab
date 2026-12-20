@@ -9,7 +9,7 @@ import random
 
 from locust import HttpUser, LoadTestShape, between, events, task
 
-PASSWORD = os.getenv("LAB_USER_PASSWORD", "lab-password")
+PASSWORD = os.environ["LAB_USER_PASSWORD"]  # required; see docs/security/secrets.md
 BUYABLE = (2, 6)
 
 

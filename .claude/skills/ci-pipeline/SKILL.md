@@ -16,7 +16,7 @@ description: Conventions and review checklist for GitHub Actions workflows, comp
 
 1. Pin actions to a major tag that exists; container images to an exact version or digest.
 2. `permissions: contents: read` at the top of every workflow; widen per job only.
-3. Secrets reach suites only through `_suite.yml` env, with local-only fallbacks. Call reusable workflows with `secrets: inherit`.
+3. Secrets reach suites only through `_suite.yml` env, from GitHub Secrets with no fallback; a new key also goes into its "Check required secrets" step, `.env.example`, `scripts/secrets/vault.sh` and `docs/security/secrets.md`. Call reusable workflows with `secrets: inherit`. No credential literals in workflows, compose, Makefile or scripts.
 4. New suites: add a framework workflow, a `changes` filter if needed, the job in `ci.yml` and in the `needs` of `report` and `gate`.
 5. Every compose service used with `--wait` needs a health check.
 6. Keep free-plan limits in mind: heavy profiles only on schedule or dispatch, artifacts kept 14 days.

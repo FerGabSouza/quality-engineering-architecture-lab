@@ -2,6 +2,10 @@
 SHELL := /bin/bash
 PY_MODULES := nfc mobile/appium integration web/robot-framework
 
+# Credentials come from .env (written by `make vault` or filled in by hand); see docs/security/secrets.md.
+-include .env
+export
+
 .PHONY: help setup up up-all down reset vault secrets-scan lint test unit contracts api web web-cross-browser visual \
         selenium robot integration chaos nfc mobile perf-smoke perf-load perf-stress perf-spike perf-soak \
         jmeter locust all dashboard clean
@@ -21,7 +25,7 @@ up-all: ## Start SUT, local demo apps and Selenium Grid
 	docker compose --profile demo-apps --profile grid up -d --build --wait
 down: ## Stop everything and remove volumes
 	docker compose --profile demo-apps --profile grid down -v
-vault: ## Start the local secrets vault and generate credentials once
+vault: ## Start the local secrets vault, store the credentials once and write .env
 	scripts/secrets/vault.sh up && scripts/secrets/vault.sh seed && scripts/secrets/vault.sh env
 secrets-scan: ## Scan the git history for leaked secrets (gitleaks)
 	docker run --rm -v "$$PWD:/repo" zricethezav/gitleaks:v8.28.0 git /repo --no-banner --redact
@@ -46,10 +50,10 @@ api: reset ## REST Assured, Karate and Playwright API
 web: reset ## Playwright Chromium + accessibility
 	cd web/playwright && npx playwright test --project=chromium --project=accessibility
 web-cross-browser: ## Playwright Firefox, WebKit and mobile viewport in the official container
-	docker run --rm --network host --ipc=host -v $(PWD):/repo -w /repo/web/playwright \
+	docker run --rm --network host --ipc=host -e LAB_USER_PASSWORD -v $(PWD):/repo -w /repo/web/playwright \
 	  mcr.microsoft.com/playwright:v1.63.0-noble npx playwright test --project=firefox --project=webkit --project=mobile-chrome
 visual: ## Visual regression in the container the baselines were made in
-	docker run --rm --network host --ipc=host -v $(PWD):/repo -w /repo/web/playwright \
+	docker run --rm --network host --ipc=host -e LAB_USER_PASSWORD -v $(PWD):/repo -w /repo/web/playwright \
 	  mcr.microsoft.com/playwright:v1.63.0-noble npx playwright test --project=visual
 selenium: ## Selenium + Cucumber on Grid, Chrome and Firefox
 	SELENIUM_REMOTE_URL=http://localhost:4444 APP_BASE_URL=http://shop-api:3000 mvn -B -pl web/selenium test -Dbrowser=chrome

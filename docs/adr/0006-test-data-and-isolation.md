@@ -10,7 +10,7 @@ Suites run in parallel (Playwright workers, JUnit concurrent classes, Karate thr
 - **Shared read-only datasets** live in `test-data/` (payment scenarios, invalid orders, users) and are read by several frameworks, so business rules are written once.
 - **Mutable data is created per test** through builders/factories (`OrderRequestBuilder`, `BookingFactory` with Datafaker).
 - **Product ownership:** the few tests that must set stock own a product id (documented in `test-data/README.md`). Other tests use high-stock products and never assert exact stock.
-- Secrets (`LAB_USER_PASSWORD`, `TOKEN_SECRET`) come from environment variables / GitHub secrets; defaults exist only for the local stack and are documented as such.
+- Secrets (`LAB_USER_PASSWORD`, `TOKEN_SECRET`) come from environment variables (local vault) / GitHub Secrets; there are no defaults (see ADR 0013).
 
 ## Consequences
 
