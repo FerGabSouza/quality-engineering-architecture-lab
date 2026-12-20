@@ -10,7 +10,14 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - Framework skills, a `lab-review` skill, five agents and a commit hook that requires a review of the staged diff.
 - `smoke` markers for the NFC, integration and Playwright API suites.
 
+### Changed
+- JUnit 6, Cucumber 8, REST Assured 7 and Allure 3 (with `allure-jupiter` and `allure-cucumber8-jvm`); REST Assured timeouts use the new `connectTimeout`/`readTimeout` API.
+- npm: amqplib 2, @apidevtools/swagger-parser 13, jsdom 31, plus minor updates (fastify, pg, zod, axe-core).
+- Images: RabbitMQ 4.4, WireMock 3.13.3, OpenBao 2.7.3, Locust 2.48.
+
 ### Fixed
+- Cart buttons now have accessible names that start with their visible text (WCAG 2.5.3), found by axe-core 4.14.
+- The shop-api image copies workspace-level `node_modules`, so a nested dependency no longer breaks start-up.
 - `docker compose up --wait` failed in CI because the worker had no health check; it now writes a heartbeat checked by the container.
 - JMeter logins returned 401 because the plan used a plugin-only function for the password.
 - Locust could not write its CSV files when the results folder belonged to another user.

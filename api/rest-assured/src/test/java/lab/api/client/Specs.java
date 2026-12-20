@@ -6,6 +6,7 @@ import io.restassured.config.RestAssuredConfig;
 import io.restassured.filter.log.LogDetail;
 import io.restassured.http.ContentType;
 import io.restassured.specification.RequestSpecification;
+import java.time.Duration;
 import java.util.UUID;
 
 /** Single place for cross-cutting HTTP concerns: timeouts, correlation ids, logging, reporting. */
@@ -13,8 +14,8 @@ public final class Specs {
 
     private static final RestAssuredConfig CONFIG = RestAssuredConfig.config()
             .httpClient(HttpClientConfig.httpClientConfig()
-                    .setParam("http.connection.timeout", 5_000)
-                    .setParam("http.socket.timeout", 10_000));
+                    .connectTimeout(Duration.ofSeconds(5))
+                    .readTimeout(Duration.ofSeconds(10)));
 
     private Specs() {
     }

@@ -20,6 +20,13 @@
       <scope>test</scope>
     </dependency>
     <dependency>
+      <!-- REST Assured 7 no longer brings JsonPath transitively; ProblemAssert and the steps use it. -->
+      <groupId>io.rest-assured</groupId>
+      <artifactId>json-path-gpath</artifactId>
+      <version>${rest-assured.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
       <groupId>io.rest-assured</groupId>
       <artifactId>json-schema-validator</artifactId>
       <version>${rest-assured.version}</version>
@@ -52,12 +59,12 @@
     </dependency>
     <dependency>
       <groupId>io.qameta.allure</groupId>
-      <artifactId>allure-junit5</artifactId>
+      <artifactId>allure-jupiter</artifactId>
       <scope>test</scope>
     </dependency>
     <dependency>
       <groupId>io.qameta.allure</groupId>
-      <artifactId>allure-cucumber7-jvm</artifactId>
+      <artifactId>allure-cucumber8-jvm</artifactId>
       <scope>test</scope>
     </dependency>
     <dependency>

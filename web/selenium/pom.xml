@@ -18,6 +18,17 @@
 
   <dependencies>
     <dependency>
+      <!-- Cucumber 8 no longer bundles a JSON library; its HTML report needs Jackson + jdk8 module. -->
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.fasterxml.jackson.datatype</groupId>
+      <artifactId>jackson-datatype-jdk8</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
       <groupId>org.seleniumhq.selenium</groupId>
       <artifactId>selenium-java</artifactId>
       <version>${selenium.version}</version>
@@ -45,7 +56,7 @@
     </dependency>
     <dependency>
       <groupId>io.qameta.allure</groupId>
-      <artifactId>allure-cucumber7-jvm</artifactId>
+      <artifactId>allure-cucumber8-jvm</artifactId>
       <scope>test</scope>
     </dependency>
     <dependency>
