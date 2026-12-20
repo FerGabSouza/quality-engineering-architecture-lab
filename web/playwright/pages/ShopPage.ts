@@ -24,8 +24,9 @@ export class ShopPage {
     this.sessionUser = page.locator('#session-user');
   }
 
+  /** The product's cart button, whether it reads "Add to cart" or "Sold out". */
   addButton(productName: string): Locator {
-    return this.page.getByRole('button', { name: `Add ${productName} to cart` });
+    return this.page.getByRole('listitem').filter({ hasText: productName }).getByRole('button');
   }
 
   async add(productName: string, times = 1) {

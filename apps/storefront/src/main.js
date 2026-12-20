@@ -37,7 +37,8 @@ export function mountStorefront(root = document, api = createApiClient()) {
         button.type = 'button';
         button.textContent = product.stock > 0 ? 'Add to cart' : 'Sold out';
         button.disabled = product.stock <= 0;
-        button.setAttribute('aria-label', `Add ${product.name} to cart`);
+        // The accessible name starts with the visible text (WCAG 2.5.3 Label in Name).
+        button.setAttribute('aria-label', `${button.textContent}: ${product.name}`);
         button.addEventListener('click', () => {
           try {
             cart.add(product);
