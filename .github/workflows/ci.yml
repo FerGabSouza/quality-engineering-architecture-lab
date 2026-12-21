@@ -214,6 +214,11 @@ jobs:
     needs:
       [static-analysis, vitest, nfc, appium, rest-assured, karate, playwright-api, contracts, playwright-web, selenium, robot-framework, integration, k6-smoke]
     runs-on: ubuntu-24.04
+    outputs:
+      # One name per attempt: a re-run keeps the earlier attempt's artifacts, and
+      # deploy-pages refuses to choose between two artifacts with the same name.
+      # Passed as an output so a re-run of only deploy-pages still finds it.
+      pages-artifact: github-pages-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -241,6 +246,7 @@ jobs:
       - if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         uses: actions/upload-pages-artifact@v5
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: reports/site
 
   gate:
@@ -271,3 +277,5 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: ${{ needs.report.outputs.pages-artifact }}
