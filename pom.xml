@@ -28,7 +28,7 @@
     <karate.version>1.5.2</karate.version>
     <assertj.version>3.27.7</assertj.version>
     <jackson.version>2.23.1</jackson.version>
-    <datafaker.version>2.7.0</datafaker.version>
+    <datafaker.version>3.0.0</datafaker.version>
     <logback.version>1.6.10</logback.version>
     <awaitility.version>4.4.1</awaitility.version>
     <!-- Tag expression shared by JUnit and Cucumber; override with -Dgroups / -Dcucumber.filter.tags -->
