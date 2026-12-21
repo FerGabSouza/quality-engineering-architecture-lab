@@ -11,7 +11,7 @@ x-healthcheck: &default-healthcheck
 
 services:
   postgres:
-    image: postgres:17-alpine
+    image: postgres:19-alpine
     environment:
       POSTGRES_USER: lab
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run make vault or set it in .env}
