@@ -12,7 +12,7 @@
     "@testing-library/dom": "10.4.2",
     "@vitest/ui": "3.2.7",
     "jsdom": "31.3.0",
-    "msw": "2.12.14",
+    "msw": "3.0.13",
     "vitest": "3.2.7"
   }
 }
